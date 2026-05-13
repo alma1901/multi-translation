@@ -149,9 +149,9 @@ const analysisBody = document.querySelector("#analysis-body");
 const detectedLanguage = document.querySelector("#detected-language");
 const translationStatus = document.querySelector("#translation-status");
 const tokenCount = document.querySelector("#token-count");
-const useApi = document.querySelector("#use-api");
 const apiUrl = document.querySelector("#api-url");
 const cardTemplate = document.querySelector("#translation-card-template");
+const GOOGLE_TRANSLATE_ENDPOINT = "https://translate.googleapis.com/translate_a/single";
 
 function countMatches(text, pattern) {
   return (text.match(pattern) || []).length;
@@ -197,24 +197,35 @@ function demoTranslate(text, targetLanguage) {
   return translatedTokens.join(targetLanguage === "ko" ? " · " : " ");
 }
 
-async function apiTranslate(text, source, target) {
-  const endpoint = apiUrl.value.trim();
-  if (!endpoint) throw new Error("API URL이 비어 있습니다.");
+function parseGoogleTranslateResponse(data) {
+  if (!Array.isArray(data?.[0])) return "번역 결과가 없습니다.";
 
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ q: text, source, target, format: "text" }),
-  });
+  const translatedText = data[0]
+    .map((segment) => (Array.isArray(segment) ? segment[0] : ""))
+    .join("")
+    .trim();
 
-  if (!response.ok) throw new Error(`번역 API 오류: ${response.status}`);
+  return translatedText || "번역 결과가 없습니다.";
+}
+
+async function googleTranslate(text, source, target) {
+  const endpoint = apiUrl.value.trim() || GOOGLE_TRANSLATE_ENDPOINT;
+  const url = new URL(endpoint);
+  url.searchParams.set("client", "gtx");
+  url.searchParams.set("sl", source || "auto");
+  url.searchParams.set("tl", target);
+  url.searchParams.set("dt", "t");
+  url.searchParams.set("q", text);
+
+  const response = await fetch(url.toString());
+
+  if (!response.ok) throw new Error(`Google Translate 오류: ${response.status}`);
   const data = await response.json();
-  return data.translatedText || data.translation || "번역 결과가 없습니다.";
+  return parseGoogleTranslateResponse(data);
 }
 
 async function translateToAll(text, source) {
   const translations = {};
-  const shouldUseApi = useApi.checked;
 
   for (const language of LANGUAGES) {
     if (language.code === source) {
@@ -223,11 +234,9 @@ async function translateToAll(text, source) {
     }
 
     try {
-      translations[language.code] = shouldUseApi
-        ? await apiTranslate(text, source, language.code)
-        : demoTranslate(text, language.code);
+      translations[language.code] = await googleTranslate(text, source, language.code);
     } catch (error) {
-      translations[language.code] = `${demoTranslate(text, language.code)}\n\n※ API 실패: ${error.message}. 내장 데모 번역으로 대체했습니다.`;
+      translations[language.code] = `${demoTranslate(text, language.code)}\n\n※ Google Translate 실패: ${error.message}. 내장 데모 번역으로 대체했습니다.`;
     }
   }
 
@@ -369,7 +378,9 @@ async function handleAnalyze() {
   const translations = await translateToAll(text, language);
   renderTranslations(translations);
 
-  translationStatus.textContent = useApi.checked ? "API/대체 완료" : "데모 번역 완료";
+  translationStatus.textContent = Object.values(translations).some((value) => value.includes("※ Google Translate 실패"))
+    ? "Google/대체 완료"
+    : "Google 번역 완료";
   analyzeButton.disabled = false;
 }
 
