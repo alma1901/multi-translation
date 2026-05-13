@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>4개 언어 번역 · 단어 분석기</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero__content">
+        <p class="eyebrow">Korean · English · Russian · Kyrgyz</p>
+        <h1>문장 번역과 단어별 뜻 · 어원 · 문법 파싱</h1>
+        <p class="hero__description">
+          문장이나 어구를 입력하면 4개 언어 번역을 한 화면에 보여주고, 각 단어를 토큰화해 의미와 어원, 품사/문법 힌트를 분석합니다.
+        </p>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <section class="panel input-panel" aria-labelledby="input-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Step 1</p>
+            <h2 id="input-title">입력</h2>
+          </div>
+          <span class="status-pill" id="detected-language">언어 자동 감지</span>
+        </div>
+
+        <label class="field-label" for="source-text">분석할 문장 또는 어구</label>
+        <textarea id="source-text" rows="7" placeholder="예: I love learning languages because words keep history alive."></textarea>
+
+        <div class="controls">
+          <label class="field-label inline" for="source-language">입력 언어</label>
+          <select id="source-language">
+            <option value="auto">자동 감지</option>
+            <option value="ko">한국어</option>
+            <option value="en">English</option>
+            <option value="ru">Русский</option>
+            <option value="ky">Кыргызча</option>
+          </select>
+          <button id="analyze-button" type="button">번역하고 분석하기</button>
+        </div>
+
+        <details class="settings">
+          <summary>번역 엔진 설정</summary>
+          <p>
+            기본값은 브라우저에서 실행되는 내장 데모 번역입니다. 실제 운영에서는 LibreTranslate 호환 서버 주소를 넣으면 더 자연스러운 번역을 받을 수 있습니다.
+          </p>
+          <label class="field-label" for="api-url">LibreTranslate API URL</label>
+          <input id="api-url" type="url" placeholder="예: https://libretranslate.example.com/translate" />
+          <label class="checkbox-row">
+            <input id="use-api" type="checkbox" />
+            <span>API 번역 사용</span>
+          </label>
+        </details>
+      </section>
+
+      <section class="panel" aria-labelledby="translations-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Step 2</p>
+            <h2 id="translations-title">4개 언어 번역</h2>
+          </div>
+          <span class="status-pill" id="translation-status">대기 중</span>
+        </div>
+        <div class="translation-grid" id="translation-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="panel wide" aria-labelledby="analysis-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Step 3</p>
+            <h2 id="analysis-title">단어별 뜻 · 어원 · 문법 파싱</h2>
+          </div>
+          <span class="status-pill" id="token-count">0 tokens</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>단어</th>
+                <th>뜻</th>
+                <th>품사/문법</th>
+                <th>어원</th>
+                <th>파싱 힌트</th>
+              </tr>
+            </thead>
+            <tbody id="analysis-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <template id="translation-card-template">
+      <article class="translation-card">
+        <div class="translation-card__header">
+          <h3></h3>
+          <span></span>
+        </div>
+        <p></p>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
