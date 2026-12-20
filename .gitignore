@@ -1,0 +1,23 @@
+# 서명 열쇠 (절대 올리지 않는다)
+android/signing/
+*.jks
+*.keystore
+*.p12
+*.pem
+
+# 빌드 결과물 (GitHub Releases에 따로 올린다)
+*.apk
+*.dmg
+*.exe
+*.zip
+macapp/build/
+winapp/build/
+winapp/obj/
+winapp/bin/
+android/build/
+
+# 시험·잡파일
+_pt.html
+.DS_Store
+__pycache__/
+*.pyc

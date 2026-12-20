@@ -1,25 +1,26 @@
-# 4개 언어 번역 · 단어 분석 웹 앱
+# Multi_Tran — 무료 다국어 번역기 · Free multilingual translator
 
-문장이나 어구를 입력하면 한국어, 영어, 러시아어, 키르기스어 번역 결과와 단어별 뜻, 어원, 품사/문법 파싱 힌트를 보여주는 정적 웹 프로그램입니다.
+번역과 함께 낱말별 문법·어원을 보여 주는 완전 무료 번역기입니다. 유료 API와 AI 토큰을 쓰지 않습니다. (A completely free translator that also shows word-by-word grammar and etymology; no paid API.)
 
-## 기능
+## 플랫폼 · Platforms
+- 웹 / PWA: `index.html`, `webapp/` (브라우저에서 `index.html`을 열거나 정적 서버로 실행)
+- Android: `android/` (`android/build.sh`)
+- macOS 메뉴 막대 앱: `macapp/` (`macapp/build.sh`)
+- Windows 앱: `winapp/` (`winapp/build.sh`)
+- 공유용 단일 HTML: `공유용/Multi_Tran.html`
 
-- 입력 언어 자동 감지 또는 수동 선택
-- 한국어, 영어, 러시아어, 키르기스어 4개 언어 번역 카드 표시
-- 단어 토큰화 후 의미, 품사/문법, 어원, 파싱 힌트 표 제공
-- 브라우저에서 바로 실행되는 내장 데모 번역
-- LibreTranslate 호환 API URL을 입력해 실제 번역 엔진으로 확장 가능
+빌드 결과물(APK·DMG·EXE·zip)과 Android 서명 열쇠는 저장소에 올리지 않습니다.
 
-## 실행 방법
+## 화면 언어 · Interface languages
+English (기본), 한국어, 日本語, 简体中文, 繁體中文, Français, Deutsch, Русский, Кыргызча, Bahasa Indonesia
 
-정적 파일이므로 별도 빌드 없이 브라우저에서 `index.html`을 열면 됩니다. 로컬 서버로 실행하려면 다음 명령을 사용할 수 있습니다.
+## 성경 구절 번역 · Bible verse translation
+성경 구절(히브리어·헬라어)을 넣으면 공유 저작물 영어 성경(World English Bible)을 근거로 번역합니다. 구절의 일부만 넣어도 해당 부분을 찾습니다. 자료는 `bible/`에 있고, 만드는 도구는 `tools/`에 있습니다.
 
-```bash
-python3 -m http.server 8000
-```
+## 자료 출처 · Data sources
+- 히브리어: Westminster Leningrad Codex / Open Scriptures Hebrew Bible (OSHB)
+- 헬라어: SBL Greek New Testament (SBLGNT)
+- 영어: World English Bible (WEB, 공유 저작물)
+- 낱말 사전: Strong's
 
-그다음 브라우저에서 <http://localhost:8000>에 접속합니다.
-
-## 참고
-
-내장 번역은 오프라인 데모용 단어 대응 방식이므로 긴 문장 번역 품질은 제한적입니다. 운영 환경에서는 LibreTranslate 호환 서버를 연결하거나, 서버 측 번역 API 프록시를 추가하는 것을 권장합니다.
+각 자료의 이용 조건은 원 출처의 안내를 따릅니다. 공개 전에 출처별 조건을 확인해 주세요.
