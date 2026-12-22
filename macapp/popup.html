@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://translate.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://clients5.google.com" crossorigin>
 <link rel="dns-prefetch" href="https://translate.google.com">
+<link rel="dns-prefetch" href="https://api.tatoeba.org">
 <style>
 :root{--bg:#ffffff;--ink:#1d2433;--sub:#6b7385;--line:#e4e7ef;--soft:#eef0fd;--accent:#4f46e5;--accent-ink:#fff;--src:#f6f7fb}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1f2330;--ink:#e8eaf2;--sub:#9aa3b8;--line:#343a4c;--soft:#2c3150;--accent:#8b84ff;--accent-ink:#11131c;--src:#272b3a}}
@@ -40,7 +41,7 @@ button{font:inherit;font-size:12px;color:var(--ink);background:transparent;borde
 button:hover{background:var(--soft)}
 button.ic{border:0;padding:2px 5px;font-size:13px}
 button.on{background:var(--soft);color:var(--accent)}
-.scroll{max-height:440px;overflow:auto}
+.scroll{max-height:560px;overflow:auto}
 .sec{padding:9px 12px;border-bottom:1px solid var(--line)}
 .sec:last-child{border-bottom:0}
 .sec.src{background:var(--src)}
@@ -220,11 +221,11 @@ async function litLine(text, lang, tl) {
   return `<div class="litw" dir="${/[א-ת]/.test(text) ? 'rtl' : 'ltr'}">${ws.map((w, i) => `<span><bdi>${esc(w)}</bdi><b dir="auto">${esc(gl[i] || '—')}</b></span>`).join('')}</div>`;
 }
 const MEMO = new Map(); // 같은 글·같은 언어 쌍은 다시 묻지 않는다
-const DISK = { // 이 기기에 남겨 두는 번역(최근 400개): 같은 글을 다시 번역하면 네트워크 없이 곧바로
+const DISK = { // 이 기기에 남겨 두는 번역(최근 2,500개): 같은 글을 다시 번역하면 네트워크 없이 곧바로
   m: null, t: 0,
   load() { if (!this.m) { try { this.m = new Map(JSON.parse(localStorage.getItem('trcp3') || '[]')); } catch { this.m = new Map(); } } return this.m; },
-  put(k, v) { const m = this.load(); m.delete(k); m.set(k, v); while (m.size > 400) m.delete(m.keys().next().value);
-    clearTimeout(this.t); this.t = setTimeout(() => { try { localStorage.setItem('trcp3', JSON.stringify([...m])); } catch { m.clear(); } }, 800); },
+  put(k, v) { const m = this.load(); m.delete(k); m.set(k, v); while (m.size > 2500) m.delete(m.keys().next().value);
+    clearTimeout(this.t); this.t = setTimeout(() => { let s = JSON.stringify([...m]); while (s.length > 9e5 && m.size > 50) { for (let i = m.size >> 2; i > 0; i--) m.delete(m.keys().next().value); s = JSON.stringify([...m]); } try { localStorage.setItem('trcp3', s); } catch { m.clear(); } }, 800); },
 };
 /* 번역 방식(전체 화면과 같음) — 직역: 구절마다 따로 / 중간역: 문장 전체(기본) / 의미역: 중국어(또는 일본어)를 거쳐 뜻 중심으로 */
 function clauses(s) {
@@ -396,6 +397,21 @@ function paintSave() {
   $('saveTo').value = sel; $('saveTo').disabled = !h;
 }
 
+/* ── 예문(번역 아래): 전체 화면과 같은 모듈 ── */
+/*EXCORE*/
+const exTr = async (x, sl, tl) => (await translate(x, sl === 'he' ? 'iw' : norm(sl), norm(tl), 'mid')).text;
+const exHas = x => hRead().some(h => h.text === x && (h.star || h.folder));
+function exAddCard(it, lang) { // 전체 화면의 학습 카드·빈칸 연습에서 바로 쓸 수 있게 같은 저장소에 별표로
+  const H = hRead(), k = hCode(norm(cur.known || 'ko')), l = lang === 'grc' ? 'el' : lang; let h = H.find(x => x.text === it.x);
+  if (!h) { h = {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: it.x, lang: l, ts: Date.now(), star: true, folder: '', tr: {}}; H.unshift(h); }
+  h.star = true; h.tr = {...(h.tr || {}), [k.startsWith('zh') ? 'zh' : k]: it.m}; if (it.h) h.cz = it.x.slice(...exCz(it, l)); hWrite(H);
+}
+function showExamples(text, src, tl, id) {
+  const on = exFits(text, src), box = $('exSec'); box.hidden = !on; if (!on) return;
+  cur.known = tl; $('exH').textContent = X_('h'); $('exs').dataset.lang = src;
+  exShow($('exs'), text, src, tl, () => id === runId, fit);
+}
+
 /* ── 화면 ── */
 let cur = {text: '', src: ''}, runId = 0, edTimer = 0, shown = [];
 const ed = () => $('ed');
@@ -416,9 +432,12 @@ function frame() {
       <button class="go" data-act="go" title="${T_('p_goT')}">${T_('p_go')}</button>
       <button class="ic" data-act="say" title="${T_('p_say')}">🔊</button><button class="ic" data-act="copy" title="${T_('p_copy')}">📋</button></div>
     <textarea id="ed" class="txt" rows="1" spellcheck="false" placeholder="${T_('p_ph')}"></textarea><div id="srcAcc"></div><div class="note"></div></div>
-    <div id="trs"></div>`;
+    <div id="trs"></div><div class="sec" id="exSec" hidden><div class="lab"><span class="name" id="exH"></span></div><div id="exs" data-exbox></div><div class="note"></div></div>`;
+  $('exs').addEventListener('click', e => exClick(e, {say: (x, l, b) => speak(x, l === 'he' ? 'iw' : l, b, $('exSec').querySelector('.note')), add: exAddCard, after: fit}));
   const e = ed();
-  e.addEventListener('input', () => { grow(); clearTimeout(edTimer); if (!e.isComposing) edTimer = setTimeout(() => { if (e.value.trim() !== cur.text) run(); }, 600); });
+  let pt = 0;
+  e.addEventListener('input', () => { grow(); clearTimeout(edTimer); clearTimeout(pt); if (!e.isComposing) pt = setTimeout(() => MT.pre(e.value), 200); // 화면을 바꾸기 전에 번역을 미리 시작
+    if (!e.isComposing) edTimer = setTimeout(() => { if (e.value.trim() !== cur.text) run(); }, 600); });
   e.addEventListener('compositionend', () => { clearTimeout(edTimer); edTimer = setTimeout(() => { if (e.value.trim() !== cur.text) run(); }, 600); });
   e.addEventListener('keydown', k => { if (k.key === 'Enter' && !k.shiftKey && !k.isComposing && k.keyCode !== 229) { k.preventDefault(); clearTimeout(edTimer); run(true); } });
 }
@@ -448,7 +467,7 @@ async function run(now) {
   const text = ed().value.trim().slice(0, 5000), id = ++runId; stopSay(); clearTimeout(edTimer);
   cur.text = text;
   $('srcLang').textContent = P.sl === 'auto' ? '' : ko(P.sl);
-  if (!text) { shown = []; $('srcAcc').innerHTML = ''; $('trs').innerHTML = `<div class="sec"><div class="note">${T_('p_empty')}</div></div>`; fit(); return; }
+  if (!text) { shown = []; $('exSec').hidden = true; $('srcAcc').innerHTML = ''; $('trs').innerHTML = `<div class="sec"><div class="note">${T_('p_empty')}</div></div>`; fit(); return; }
   if (!$('trs').children.length || !shown.length) $('trs').innerHTML = `<div class="sec"><span class="spin"></span>${T_('p_going')}</div>`;
   fit();
   try {
@@ -466,6 +485,7 @@ async function run(now) {
     if (P.autoSay === 'src' && !say.btn) document.querySelector('.sec.src [data-act="say"]').click();
     const tg = effTargets(src);
     trSecs(tg); fit();
+    showExamples(text, src, tg[0], id);
     const got = {};
     await Promise.all(tg.map(async t => {
       try { const r = await translate(text, P.sl === 'auto' ? 'auto' : src, t); got[hCode(t)] = r.text;
@@ -522,7 +542,7 @@ document.addEventListener('click', e => {
   else if (b.dataset.act === 'go') run(true);
   else if (b.dataset.act === 'acc') { P.enAcc = b.dataset.acc; save(); document.querySelectorAll('[data-acc]').forEach(x => x.classList.toggle('sel', x.dataset.acc === P.enAcc));
     speak(txtOf(s), P.enAcc, b, s.querySelector('.note')); }
-  else if (b.dataset.act === 'clr') { stopSay(); ed().value = ''; grow(); cur.text = ''; shown = []; $('trs').innerHTML = ''; ed().focus(); fit(); }
+  else if (b.dataset.act === 'clr') { stopSay(); ed().value = ''; grow(); cur.text = ''; shown = []; $('trs').innerHTML = ''; $('exSec').hidden = true; ed().focus(); fit(); }
   else if (b.dataset.act === 'del') { const t = s.dataset.lang; P.targets = P.targets.filter(x => norm(x) !== norm(t)); if (!P.targets.length) P.targets = ['ko']; save(); run(); }
   else if (b.id === 'x') { stopSay(); post({t: 'close'}); }
   else if (b.id === 'theme') { const n = {auto: 'light', light: 'dark', dark: 'auto'}[b.dataset.t || 'auto']; setTheme(n); post({t: 'theme', v: n}); try { localStorage.setItem('mt_theme', n); } catch {} }
@@ -575,7 +595,7 @@ function paintLangs() {
   $('sl').innerHTML = opts(P.sl, `<option value="auto">${esc(T_('p_autoOpt'))}</option>`); $('sl').value = P.sl;
   $('add').innerHTML = opts('', `<option value="">${esc(T_('p_addOpt'))}</option>`); $('add').value = '';
 }
-applyUI(); paintLangs();
+applyUI(); paintLangs(); setTimeout(() => { DISK.load(); EXC.load(); }, 0); // 남겨 둔 번역·예문을 미리 읽어 둔다
 paintSave(); window.addEventListener('storage', e => { if (e.key === 'hist' || e.key === 'folders') paintSave(); if (e.key === 'ui' && e.newValue) MT.setUI(e.newValue); });
 $('rate').value = String(P.rate || 1); if (!$('rate').value) $('rate').value = '1';
 $('autoSay').value = P.autoSay || '';

@@ -17,7 +17,11 @@ English (기본), 한국어, 日本語, 简体中文, 繁體中文, Français, D
 ## 성경 구절 번역 · Bible verse translation
 성경 구절(히브리어·헬라어)을 넣으면 공유 저작물 영어 성경(World English Bible)을 근거로 번역합니다. 구절의 일부만 넣어도 해당 부분을 찾습니다. 자료는 `bible/`에 있고, 만드는 도구는 `tools/`에 있습니다.
 
+## 예문 · 패턴 학습 · Examples and patterns
+낱말·짧은 문장마다 실제 예문을 두 개까지 보여 주고, 빈칸 연습과 간격 반복 카드, 9개 언어 문형 연습으로 이어집니다. (Up to two real example sentences, fill-the-blank, spaced repetition and sentence patterns in 9 languages.)
+
 ## 자료 출처 · Data sources
+- 예문: [Tatoeba](https://tatoeba.org) (CC BY 2.0 FR, 문장마다 번호·작성자 표시), Google 사전 예문(실시간 조회)
 - 히브리어: Westminster Leningrad Codex / Open Scriptures Hebrew Bible (OSHB)
 - 헬라어: SBL Greek New Testament (SBLGNT)
 - 영어: World English Bible (WEB, 공유 저작물)

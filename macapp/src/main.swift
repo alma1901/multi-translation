@@ -716,6 +716,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard dragged || e.clickCount >= 2 else { return }
         if NSWorkspace.shared.frontmostApplication?.processIdentifier == ProcessInfo.processInfo.processIdentifier { return }
         if popup.panel.isVisible && popup.panel.frame.contains(p) { return }
+        DispatchQueue.main.async { [weak self] in if let s = self?.axSelectedText(), !s.isEmpty { self?.popup.pre(s) } } // 드래그를 끝낸 순간 바로 미리 번역(같은 글이면 아래에서 다시 묻지 않는다)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) { [weak self] in
             self?.selButton.show(at: p) { self?.selButtonClicked() }
             // 단추를 누르기 전에 고른 글을 미리 번역해 둔다(누르면 결과가 곧바로)

@@ -504,6 +504,9 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);font-si
 
   <h2><span data-i="hEty"></span> <small data-i="etySrc"></small></h2>
   <section class="card" id="etys"></section>
+
+  <div id="exBox" hidden><h2><span id="exH"></span> <small id="exSub"></small></h2>
+  <section class="card" id="exs" data-exbox data-prac="1"></section></div>
 </div>
 
 <section class="card" id="langCard">
@@ -663,7 +666,7 @@ ko: {
   hPre:'어법 점검', hTr:'번역', rate:'발음 속도', r1:'1 · 매우 느리게', r2:'2 · 느리게', r3:'3 · 보통', r4:'4 · 빠르게', r5:'5 · 매우 빠르게',
   hGram:'핵심 문법', hWords:'이 문장의 낱말별 문법 정보', hEty:'어원', etySrc:'출처: 위키낱말사전(Wiktionary) · 풀이는 기계번역',
   install:'설치', keyLink:'AI 키 설정',
-  footer:'완전 무료. 번역·발음·문법·어원·규칙 기반 어법 교정(LanguageTool)은 가입과 키 없이 동작하고 AI 모델을 쓰지 않습니다. 한국어·키르기스어 어법 교정만 선택 사항인 무료 Gemini 키가 필요합니다. 번역과 발음은 Google 번역 공개 엔드포인트(발음은 기기 내장 음성 병용), 문법·어원은 Wiktionary / Wikipedia(CC BY-SA)에서 가져옵니다. 입력한 글은 이 서비스들로 전송되므로 민감한 내용은 넣지 마세요.',
+  footer:'완전 무료. 번역·발음·문법·어원·규칙 기반 어법 교정(LanguageTool)은 가입과 키 없이 동작하고 AI 모델을 쓰지 않습니다. 한국어·키르기스어 어법 교정만 선택 사항인 무료 Gemini 키가 필요합니다. 번역과 발음은 Google 번역 공개 엔드포인트(발음은 기기 내장 음성 병용), 문법·어원은 Wiktionary / Wikipedia(CC BY-SA), 예문은 Tatoeba(CC BY 2.0 FR)·Google 사전에서 가져옵니다. 입력한 글은 이 서비스들로 전송되므로 민감한 내용은 넣지 마세요.',
   stop:'■ 정지', listen:'🔊 듣기', listenTitle:'발음 듣기', accent:'발음', copy:'복사', copied:'복사됨', inputBadge:'입력 언어',
   inLang:'입력 언어: {0}', autoDet:' (자동 감지)',
   ttsDevice:'{0} 전용 무료 음성이 없어 이 기기의 {1} 음성으로 읽었습니다. 가까운 발음이지만 정확하지는 않습니다.',
@@ -733,7 +736,7 @@ en: {
   hPre:'Usage check', hTr:'Translations', rate:'Speech speed', r1:'1 · Very slow', r2:'2 · Slow', r3:'3 · Normal', r4:'4 · Fast', r5:'5 · Very fast',
   hGram:'Key grammar', hWords:'Word-by-word grammar of this sentence', hEty:'Etymology', etySrc:'Source: Wiktionary',
   install:'Install', keyLink:'AI key settings',
-  footer:'Completely free. Translation, speech, grammar, etymology and rule-based correction (LanguageTool) work with no sign-up and no key, and use no AI model. Only correction of Korean and Kyrgyz needs an optional free Gemini key. Translation and speech use the public Google Translate endpoint (with device voices as a fallback); grammar and etymology come from Wiktionary / Wikipedia (CC BY-SA). Your text is sent to these services, so do not enter sensitive content.',
+  footer:'Completely free. Translation, speech, grammar, etymology and rule-based correction (LanguageTool) work with no sign-up and no key, and use no AI model. Only correction of Korean and Kyrgyz needs an optional free Gemini key. Translation and speech use the public Google Translate endpoint (with device voices as a fallback); grammar and etymology come from Wiktionary / Wikipedia (CC BY-SA); example sentences come from Tatoeba (CC BY 2.0 FR) and the Google dictionary. Your text is sent to these services, so do not enter sensitive content.',
   stop:'■ Stop', listen:'🔊 Listen', listenTitle:'Listen', accent:'Accent', copy:'Copy', copied:'Copied', inputBadge:'input language',
   inLang:'Input language: {0}', autoDet:' (detected)',
   ttsDevice:'There is no free {0} voice, so this was read with your device\'s {1} voice. It is close, but not exact.',
@@ -803,7 +806,7 @@ ru: {
   hPre:'Проверка правильности', hTr:'Перевод', rate:'Скорость речи', r1:'1 · Очень медленно', r2:'2 · Медленно', r3:'3 · Обычная', r4:'4 · Быстро', r5:'5 · Очень быстро',
   hGram:'Основы грамматики', hWords:'Грамматика слов этого предложения', hEty:'Этимология', etySrc:'Источник: Викисловарь (Wiktionary) · пояснения переведены машинно',
   install:'Установить', keyLink:'Настройка ключа ИИ',
-  footer:'Полностью бесплатно. Перевод, озвучивание, грамматика, этимология и проверка по правилам (LanguageTool) работают без регистрации и ключа и не используют модели ИИ. Только для исправления корейского и киргизского текста нужен необязательный бесплатный ключ Gemini. Перевод и озвучивание — через общедоступный адрес Google Переводчика (при необходимости голосами устройства), грамматика и этимология — из Wiktionary / Wikipedia (CC BY-SA). Введённый текст отправляется этим сервисам, поэтому не вводите конфиденциальные данные.',
+  footer:'Полностью бесплатно. Перевод, озвучивание, грамматика, этимология и проверка по правилам (LanguageTool) работают без регистрации и ключа и не используют модели ИИ. Только для исправления корейского и киргизского текста нужен необязательный бесплатный ключ Gemini. Перевод и озвучивание — через общедоступный адрес Google Переводчика (при необходимости голосами устройства), грамматика и этимология — из Wiktionary / Wikipedia (CC BY-SA), примеры — из Tatoeba (CC BY 2.0 FR) и словаря Google. Введённый текст отправляется этим сервисам, поэтому не вводите конфиденциальные данные.',
   stop:'■ Стоп', listen:'🔊 Слушать', listenTitle:'Прослушать произношение', accent:'Акцент', copy:'Копировать', copied:'Скопировано', inputBadge:'язык ввода',
   inLang:'Язык ввода: {0}', autoDet:' (определён автоматически)',
   ttsDevice:'Бесплатного голоса для языка «{0}» нет, поэтому текст прочитан голосом устройства ({1}). Произношение близкое, но не точное.',
@@ -873,7 +876,7 @@ ky: {
   hPre:'Тууралыгын текшерүү', hTr:'Котормо', rate:'Окуу ылдамдыгы', r1:'1 · Абдан жай', r2:'2 · Жай', r3:'3 · Кадимки', r4:'4 · Тез', r5:'5 · Абдан тез',
   hGram:'Негизги грамматика', hWords:'Бул сүйлөмдөгү сөздөрдүн грамматикасы', hEty:'Этимология', etySrc:'Булак: Wiktionary сөздүгү · түшүндүрмөлөр машина менен которулган',
   install:'Орнотуу', keyLink:'ЖИ ачкычын жөндөө',
-  footer:'Толугу менен акысыз. Котормо, үн менен окуу, грамматика, этимология жана эрежелер боюнча текшерүү (LanguageTool) каттоосуз жана ачкычсыз иштейт, ЖИ моделдери колдонулбайт. Корей жана кыргыз тексттерин оңдоо үчүн гана милдеттүү эмес акысыз Gemini ачкычы керек. Котормо жана үн Google Котормочунун ачык дареги аркылуу (керек болсо түзмөктүн үнү менен), грамматика жана этимология Wiktionary / Wikipedia (CC BY-SA) булактарынан алынат. Жазылган текст ушул кызматтарга жөнөтүлөт, ошондуктан купуя маалыматты жазбаңыз.',
+  footer:'Толугу менен акысыз. Котормо, үн менен окуу, грамматика, этимология жана эрежелер боюнча текшерүү (LanguageTool) каттоосуз жана ачкычсыз иштейт, ЖИ моделдери колдонулбайт. Корей жана кыргыз тексттерин оңдоо үчүн гана милдеттүү эмес акысыз Gemini ачкычы керек. Котормо жана үн Google Котормочунун ачык дареги аркылуу (керек болсо түзмөктүн үнү менен), грамматика жана этимология Wiktionary / Wikipedia (CC BY-SA), мисалдар Tatoeba (CC BY 2.0 FR) жана Google сөздүгүнөн алынат. Жазылган текст ушул кызматтарга жөнөтүлөт, ошондуктан купуя маалыматты жазбаңыз.',
   stop:'■ Токтотуу', listen:'🔊 Угуу', listenTitle:'Айтылышын угуу', accent:'Айтылыш', copy:'Көчүрүү', copied:'Көчүрүлдү', inputBadge:'жазылган тил',
   inLang:'Жазылган тил: {0}', autoDet:' (автоматтык аныкталды)',
   ttsDevice:'«{0}» тили үчүн акысыз үн жок, ошондуктан текст түзмөктүн үнү ({1}) менен окулду. Айтылышы жакын, бирок так эмес.',
@@ -943,7 +946,7 @@ zh: {
   hPre:'用法检查', hTr:'翻译', rate:'朗读速度', r1:'1 · 很慢', r2:'2 · 慢', r3:'3 · 正常', r4:'4 · 快', r5:'5 · 很快',
   hGram:'核心语法', hWords:'本句各词的语法信息', hEty:'词源', etySrc:'来源：维基词典（Wiktionary）· 释义为机器翻译',
   install:'安装', keyLink:'AI 密钥设置',
-  footer:'完全免费。翻译、朗读、语法、词源和基于规则的纠错（LanguageTool）无需注册和密钥，也不使用 AI 模型。只有韩语和吉尔吉斯语的纠错需要可选的免费 Gemini 密钥。翻译和朗读使用 Google 翻译的公开接口（必要时使用设备自带语音），语法和词源来自 Wiktionary / Wikipedia（CC BY-SA）。您输入的文字会发送到这些服务，请不要输入敏感内容。',
+  footer:'完全免费。翻译、朗读、语法、词源和基于规则的纠错（LanguageTool）无需注册和密钥，也不使用 AI 模型。只有韩语和吉尔吉斯语的纠错需要可选的免费 Gemini 密钥。翻译和朗读使用 Google 翻译的公开接口（必要时使用设备自带语音），语法和词源来自 Wiktionary / Wikipedia（CC BY-SA），例句来自 Tatoeba（CC BY 2.0 FR）和 Google 词典。您输入的文字会发送到这些服务，请不要输入敏感内容。',
   stop:'■ 停止', listen:'🔊 朗读', listenTitle:'听发音', accent:'口音', copy:'复制', copied:'已复制', inputBadge:'输入语言',
   inLang:'输入语言：{0}', autoDet:'（自动检测）',
   ttsDevice:'没有免费的{0}语音，因此使用了本设备的{1}语音朗读。发音接近，但并不准确。',
@@ -1008,7 +1011,7 @@ id: {
   hPre:'Pemeriksaan kebahasaan', hTr:'Terjemahan', rate:'Kecepatan suara', r1:'1 · Sangat lambat', r2:'2 · Lambat', r3:'3 · Normal', r4:'4 · Cepat', r5:'5 · Sangat cepat',
   hGram:'Tata bahasa inti', hWords:'Tata bahasa kata demi kata dalam kalimat ini', hEty:'Etimologi', etySrc:'Sumber: Wiktionary · penjelasan diterjemahkan mesin',
   install:'Pasang', keyLink:'Pengaturan kunci AI',
-  footer:'Sepenuhnya gratis. Terjemahan, suara, tata bahasa, etimologi, dan koreksi berbasis aturan (LanguageTool) berfungsi tanpa pendaftaran dan tanpa kunci, serta tidak memakai model AI. Hanya koreksi bahasa Korea dan Kirgiz yang memerlukan kunci Gemini gratis (opsional). Terjemahan dan suara memakai titik akhir publik Google Terjemahan (dengan suara perangkat sebagai cadangan); tata bahasa dan etimologi berasal dari Wiktionary / Wikipedia (CC BY-SA). Teks Anda dikirim ke layanan-layanan ini, jadi jangan masukkan isi yang sensitif.',
+  footer:'Sepenuhnya gratis. Terjemahan, suara, tata bahasa, etimologi, dan koreksi berbasis aturan (LanguageTool) berfungsi tanpa pendaftaran dan tanpa kunci, serta tidak memakai model AI. Hanya koreksi bahasa Korea dan Kirgiz yang memerlukan kunci Gemini gratis (opsional). Terjemahan dan suara memakai titik akhir publik Google Terjemahan (dengan suara perangkat sebagai cadangan); tata bahasa dan etimologi berasal dari Wiktionary / Wikipedia (CC BY-SA); contoh kalimat dari Tatoeba (CC BY 2.0 FR) dan kamus Google. Teks Anda dikirim ke layanan-layanan ini, jadi jangan masukkan isi yang sensitif.',
   stop:'■ Berhenti', listen:'🔊 Dengarkan', listenTitle:'Dengarkan pelafalan', accent:'Aksen', copy:'Salin', copied:'Tersalin', inputBadge:'bahasa masukan',
   inLang:'Bahasa masukan: {0}', autoDet:' (terdeteksi otomatis)',
   ttsDevice:'Tidak ada suara gratis untuk bahasa {0}, jadi teks dibacakan dengan suara {1} di perangkat Anda. Pelafalannya mirip, tetapi tidak persis.',
@@ -1242,7 +1245,7 @@ id: {
 "etySrc": "出典: Wiktionary",
 "install": "インストール",
 "keyLink": "AI キー設定",
-"footer": "完全無料です。翻訳・読み上げ・文法・語源・規則ベースの訂正(LanguageTool)は登録もキーも不要で、AI モデルも使いません。韓国語とキルギス語の訂正だけは任意の無料 Gemini キーが必要です。翻訳と読み上げは公開の Google 翻訳エンドポイント(端末の音声を予備に使用)、文法と語源は Wiktionary / Wikipedia(CC BY-SA)を使います。入力した文はこれらのサービスに送られるため、機密内容は入力しないでください。",
+"footer": "完全無料です。翻訳・読み上げ・文法・語源・規則ベースの訂正(LanguageTool)は登録もキーも不要で、AI モデルも使いません。韓国語とキルギス語の訂正だけは任意の無料 Gemini キーが必要です。翻訳と読み上げは公開の Google 翻訳エンドポイント(端末の音声を予備に使用)、文法と語源は Wiktionary / Wikipedia(CC BY-SA)、例文は Tatoeba(CC BY 2.0 FR)と Google 辞書を使います。入力した文はこれらのサービスに送られるため、機密内容は入力しないでください。",
 "stop": "■ 停止",
 "listen": "🔊 聞く",
 "listenTitle": "聞く",
@@ -1520,7 +1523,7 @@ id: {
 "etySrc": "Source : Wiktionnaire",
 "install": "Installer",
 "keyLink": "Réglage de la clé IA",
-"footer": "Entièrement gratuit. Traduction, lecture vocale, grammaire, étymologie et correction par règles (LanguageTool) fonctionnent sans inscription ni clé, et n’utilisent aucun modèle d’IA. Seule la correction du coréen et du kirghiz demande une clé Gemini gratuite facultative. La traduction et la lecture utilisent le point d’accès public de Google Traduction (avec les voix de l’appareil en secours) ; grammaire et étymologie viennent du Wiktionnaire / de Wikipédia (CC BY-SA). Votre texte est envoyé à ces services : n’y saisissez rien de sensible.",
+"footer": "Entièrement gratuit. Traduction, lecture vocale, grammaire, étymologie et correction par règles (LanguageTool) fonctionnent sans inscription ni clé, et n’utilisent aucun modèle d’IA. Seule la correction du coréen et du kirghiz demande une clé Gemini gratuite facultative. La traduction et la lecture utilisent le point d’accès public de Google Traduction (avec les voix de l’appareil en secours) ; grammaire et étymologie viennent du Wiktionnaire / de Wikipédia (CC BY-SA) ; les phrases d’exemple de Tatoeba (CC BY 2.0 FR) et du dictionnaire Google. Votre texte est envoyé à ces services : n’y saisissez rien de sensible.",
 "stop": "■ Arrêter",
 "listen": "🔊 Écouter",
 "listenTitle": "Écouter",
@@ -1798,7 +1801,7 @@ id: {
 "etySrc": "Quelle: Wiktionary",
 "install": "Installieren",
 "keyLink": "KI-Schlüssel einstellen",
-"footer": "Völlig kostenlos. Übersetzung, Vorlesen, Grammatik, Etymologie und regelbasierte Korrektur (LanguageTool) funktionieren ohne Anmeldung und ohne Schlüssel und verwenden kein KI-Modell. Nur die Korrektur von Koreanisch und Kirgisisch braucht einen optionalen kostenlosen Gemini-Schlüssel. Übersetzung und Vorlesen nutzen den öffentlichen Google-Übersetzer-Endpunkt (mit Gerätestimmen als Ersatz); Grammatik und Etymologie stammen aus Wiktionary / Wikipedia (CC BY-SA). Ihr Text wird an diese Dienste gesendet, geben Sie daher nichts Vertrauliches ein.",
+"footer": "Völlig kostenlos. Übersetzung, Vorlesen, Grammatik, Etymologie und regelbasierte Korrektur (LanguageTool) funktionieren ohne Anmeldung und ohne Schlüssel und verwenden kein KI-Modell. Nur die Korrektur von Koreanisch und Kirgisisch braucht einen optionalen kostenlosen Gemini-Schlüssel. Übersetzung und Vorlesen nutzen den öffentlichen Google-Übersetzer-Endpunkt (mit Gerätestimmen als Ersatz); Grammatik und Etymologie stammen aus Wiktionary / Wikipedia (CC BY-SA), Beispielsätze aus Tatoeba (CC BY 2.0 FR) und dem Google-Wörterbuch. Ihr Text wird an diese Dienste gesendet, geben Sie daher nichts Vertrauliches ein.",
 "stop": "■ Stopp",
 "listen": "🔊 Anhören",
 "listenTitle": "Anhören",
@@ -2076,7 +2079,7 @@ id: {
 "etySrc": "來源：維基詞典（Wiktionary）· 釋義為機器翻譯",
 "install": "安裝",
 "keyLink": "AI 密鑰設定",
-"footer": "完全免費。翻譯、朗讀、語法、詞源和基於規則的糾錯（LanguageTool）無需注冊和密鑰，也不使用 AI 模型。只有韓語和吉爾吉斯語的糾錯需要可選的免費 Gemini 密鑰。翻譯和朗讀使用 Google 翻譯的公開接口（必要時使用設備自帶語音），語法和詞源來自 Wiktionary / Wikipedia（CC BY-SA）。您輸入的文字會發送到這些服務，請不要輸入敏感內容。",
+"footer": "完全免費。翻譯、朗讀、語法、詞源和基於規則的糾錯（LanguageTool）無需注冊和密鑰，也不使用 AI 模型。只有韓語和吉爾吉斯語的糾錯需要可選的免費 Gemini 密鑰。翻譯和朗讀使用 Google 翻譯的公開接口（必要時使用設備自帶語音），語法和詞源來自 Wiktionary / Wikipedia（CC BY-SA），例句來自 Tatoeba（CC BY 2.0 FR）和 Google 詞典。您輸入的文字會發送到這些服務，請不要輸入敏感內容。",
 "stop": "■ 停止",
 "listen": "🔊 朗讀",
 "listenTitle": "聽發音",
@@ -2409,12 +2412,14 @@ async function fetchJson(url, opt, ms = 15000) {
 }
 // qs: 문자열 배열 → [{text, lang}]
 const TR_MEMO = new Map(); // 같은 글·같은 언어 쌍은 다시 묻지 않는다(이번 실행 동안)
-const TR_DISK = { // 이 기기에 남겨 두는 번역(최근 600묶음): 기록에서 다시 열거나 같은 문장을 다시 번역하면 곧바로
+const TR_DISK = { // 이 기기에 남겨 두는 번역(최근 2,500묶음): 기록에서 다시 열거나 같은 문장을 다시 번역하면 곧바로
   m: null, t: 0,
   load() { if (!this.m) { try { this.m = new Map(JSON.parse(localStorage.getItem('trc1') || '[]')); } catch { this.m = new Map(); } } return this.m; },
   get(k) { const m = this.load(), v = m.get(k); if (v) { m.delete(k); m.set(k, v); } return v; },
-  put(k, v) { const m = this.load(); m.delete(k); m.set(k, v); while (m.size > 600) m.delete(m.keys().next().value);
-    clearTimeout(this.t); this.t = setTimeout(() => { try { localStorage.setItem('trc1', JSON.stringify([...m])); } catch { m.clear(); try { localStorage.removeItem('trc1'); } catch {} } }, 800); },
+  put(k, v) { const m = this.load(); m.delete(k); m.set(k, v); while (m.size > 2500) m.delete(m.keys().next().value);
+    clearTimeout(this.t); this.t = setTimeout(() => this.save(), 800); },
+  save() { const m = this.m; let s = JSON.stringify([...m]); while (s.length > 9e5 && m.size > 50) { for (let i = m.size >> 2; i > 0; i--) m.delete(m.keys().next().value); s = JSON.stringify([...m]); } // 저장 공간(약 5MB)을 기록·카드와 나눠 쓰므로 0.9MB까지만
+    try { localStorage.setItem('trc1', s); } catch { m.clear(); try { localStorage.removeItem('trc1'); } catch {} } },
 };
 async function translateBatch(qs, sl, tl) {
   if (!qs.length) return [];
@@ -3894,6 +3899,26 @@ async function preflight(text, lang, id) {
   return res?.changes.length ? res.corrected : text;
 }
 
+/* 예문 칸(어원 아래): 낱말·짧은 문장이면 그 표현이 쓰인 실제 문장 두 개와 들어 있는 패턴 */
+const exTr = async (x, sl, tl) => (await translateText(x, gSl(sl === 'zh' ? 'zh-CN' : sl === 'he' ? 'iw' : sl), gCode(tl), 'mid')).text;
+const exKnown = lang => (TARGETS.find(t => normLang(t.code) !== lang) || {}).code || (normLang(UI) !== lang ? uiG() : 'en');
+const exHas = x => HIST.some(h => h.text === x && isSaved(h));
+function showExamples(text, lang, id) {
+  const on = exFits(text, lang); $('exBox').hidden = !on; if (!on) return Promise.resolve();
+  $('exH').textContent = X_('h'); $('exSub').textContent = '— ' + X_('sub');
+  return exShow($('exs'), text, lang, exKnown(lang), () => id === runId);
+}
+function exAddCard(it, lang) { // 예문을 별표 카드로(가린 낱말 cz도 함께 → 학습 › 빈칸)
+  loadHist(); const k = normLang(exKnown(lang)), l = normLang(lang === 'grc' ? 'el' : lang), cz = it.h ? it.x.slice(...exCz(it, l)) : '';
+  let h = HIST.find(x => x.text === it.x);
+  if (!h) { h = {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: it.x, lang: l, ts: Date.now(), star: true, folder: '', tr: {}}; HIST.unshift(h); }
+  h.star = true; h.tr = {...(h.tr || {}), [k]: it.m}; if (cz) h.cz = cz;
+  saveHist(); if (!$('histCard').hidden) renderHist(); if (!$('studyCard').hidden) { sess = null; renderStudy(); }
+}
+function openPattern(lang, pi) {
+  ST.lang = lang; ST.tab = 'pat'; const k = normLang(exKnown(lang)); if (UI_LANGS.some(([c]) => c === k)) ST.known = k;
+  saveST(); patView = {lang, i: pi, drill: buildDrill(pi)}; $('studyCard').hidden = false; renderStudy(); $('studyCard').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
 async function run(opt = {}) {
   let text = $('src').value.trim();
   $('error').hidden = true;
@@ -3932,9 +3957,9 @@ async function run(opt = {}) {
     addHist(text, lang);
     $('detected').textContent = L('inLang', lang === 'en' && enVar() ? slName(enVar()) : langKo(lang)) + (sl === 'auto' ? L('autoDet') : '');
     $('srcAcc').hidden = lang !== 'en'; if (lang === 'en') $('srcAcc').innerHTML = accRow('data-srcacc="1"');
-    const words0 = wordsSafe(text);
+    const words0 = wordsSafe(text), exs0 = showExamples(text, lang, id);
     preSay(text, lang); // 원문 발음도 미리
-    const pending = [...show(text, lang, jobs0), renderProfile(lang, text), words0];
+    const pending = [...show(text, lang, jobs0), renderProfile(lang, text), words0, exs0];
     if (opt.asIs) { $('preInfo').textContent = ''; $('pre').innerHTML = `<p class="note">${esc(L('asIsDone'))}</p>`; }
     else if (prepText(text) !== text) { // 성경 히브리어 본문: 고쳐 쓰지 않고, 기호를 정리했다는 것만 알린다
       $('preInfo').textContent = L('inLang', langKo(lang)); $('pre').innerHTML = `<p class="note">${esc(L('heNote'))}</p><p class="fix" lang="he" dir="rtl">${esc(prepText(text))}</p>`;
@@ -4156,8 +4181,10 @@ function initWiki() {
    별표했거나 폴더에 넣은 문장이 카드가 된다. 저장할 때 번역을 함께 보관해 두므로 복습은 인터넷 없이 된다. */
 // 패턴: {f: 틀, ko·en: 설명, lv: 수준(A1~B2), ex: [[예문, 한국어, 영어]], re: 내 문장에서 이 패턴을 찾는 식(없으면 연결 안 함),
 //        sub: [[빈칸 틀, [활용표 태그 후보], 품사 n/v]] — 내 낱말을 넣어 형태를 연습}
+/*EXCORE{*/ // ↓ 여기부터 }EXCORE 까지는 make_popup.py가 작은 번역 창에도 그대로 넣는다(따로 고치지 말 것)
 const RU = '[а-яё]', KY = '[а-яёөүң]', NR = '(^|[^а-яё])', NK = '(^|[^а-яёөүң])';
 const rx = (src, f = 'i') => new RegExp(src, f);
+const KO_V = [0, 1, 4, 6, 9, 14].map(j => Array.from({length: 19}, (_, c) => String.fromCharCode(0xAC00 + c * 588 + j * 28)).join('')).join(''); // 받침 없이 ㅏㅐㅓㅕㅘㅝ로 끝나는 글자(-아서/어서의 앞 글자)
 const PATTERNS = {
 en: [
   {lv:'A1', f:'be: I am / You are / She is + N · adj', ko:'~이다, ~하다 (be 동사)', en:'the verb "be" with a noun or adjective', ex:[['I am a student.', '저는 학생입니다.', ''], ['She is very kind.', '그녀는 아주 친절합니다.', '']]},
@@ -4170,16 +4197,20 @@ en: [
   {lv:'A2', f:'be going to + V', ko:'~할 예정이다 / ~할 것 같다', en:'plan or prediction', re:/\b(am|is|are|'m|'s|'re) (not )?going to\b/i, ex:[["I'm going to visit my parents this weekend.", '이번 주말에 부모님을 뵈러 갈 거예요.', ''], ["It's going to rain.", '비가 올 것 같아요.', '']]},
   {lv:'A2', f:"V-ed / didn't + V", ko:'~했다 / ~하지 않았다 (과거)', en:'past simple', re:/\b(did not|didn't)\b|\b(yesterday|ago|last (night|week|month|year))\b/i, ex:[['I visited my friend yesterday.', '저는 어제 친구를 방문했습니다.', ''], ["We didn't go to school.", '우리는 학교에 가지 않았습니다.', '']]},
   {lv:'A2', f:'adj-er than / more adj than', ko:'~보다 더 ~하다 (비교)', en:'comparing two things', re:/\b(\w+er|more \w+|less \w+) than\b/i, ex:[['This book is more interesting than that one.', '이 책이 저 책보다 더 재미있습니다.', ''], ['He is taller than me.', '그는 저보다 키가 큽니다.', '']]},
-  {lv:'B1', f:'have / has + p.p.', ko:'~한 적이 있다 / 지금까지 ~해 왔다 (현재완료)', en:'present perfect: experience, or something continuing until now', re:/\b(have|has|'ve)\s+(not\s+|n't\s+)?((ever|never|just|already|always)\s+)?\w+(ed|en|ne|wn|un|ght|ept|eft|ade|ost|old)\b/i, ex:[['I have lived here for ten years.', '저는 여기서 10년째 살고 있어요.', ''], ['Have you ever been to Kyrgyzstan?', '키르기스스탄에 가 본 적이 있어요?', '']]},
+  {lv:'B1', f:'have / has + p.p.', ko:'~한 적이 있다 / 지금까지 ~해 왔다 (현재완료)', en:'present perfect: experience, or something continuing until now', re:/\b(have|has|'ve)\s+(not\s+|n't\s+)?((ever|never|just|already|always)\s+)?\w+(ed|en|ne|wn|un|ght|ept|eft|ade|ost|old)\b|\b(have|has) (I|you|he|she|it|we|they) (ever|already|never|been|\w+ed)\b/i, ex:[['I have lived here for ten years.', '저는 여기서 10년째 살고 있어요.', ''], ['Have you ever been to Kyrgyzstan?', '키르기스스탄에 가 본 적이 있어요?', '']]},
   {lv:'B1', f:'used to + V', ko:'(예전에는) ~하곤 했다, ~였다', en:'past habit or state that is no longer true', re:/\bused to\b/i, ex:[['I used to play the piano.', '예전에는 피아노를 쳤어요.', ''], ['We used to live in a small town.', '우리는 예전에 작은 마을에 살았어요.', '']]},
   {lv:'B1', f:'If + 현재, will + V', ko:'~하면 ~할 것이다 (조건)', en:'first conditional: real possibility', re:/\bif\b.+\b(will|'ll|won't)\b/i, ex:[['If it rains, we will stay home.', '비가 오면 우리는 집에 있을 거예요.', ''], ['If you study hard, you will pass.', '열심히 공부하면 합격할 거예요.', '']]},
   {lv:'B1', f:'It is + adj + to + V', ko:'~하는 것은 ~하다', en:'describing an action with an adjective', re:/\bit('s| is| was) (\w+ )?\w+ to \w+/i, ex:[['It is important to listen.', '듣는 것이 중요합니다.', ''], ['It is hard to learn a new language.', '새 언어를 배우는 것은 어렵습니다.', '']]},
   {lv:'B1', f:'too + adj + to + V / adj + enough to + V', ko:'너무 ~해서 ~할 수 없다 / ~할 만큼 ~하다', en:'too … to do / … enough to do', re:/\btoo \w+ to\b|\benough to\b/i, ex:[["I'm too tired to walk.", '너무 피곤해서 걸을 수 없어요.', ''], ['She is old enough to drive.', '그녀는 운전할 수 있는 나이가 됐어요.', '']]},
-  {lv:'B2', f:'be + p.p. (+ by …)', ko:'~되다, ~받다 (수동태)', en:'passive voice', re:/\b(is|are|was|were|been|being)\s+(\w+ly\s+)?\w+(ed|en|wn|ght)\b/i, ex:[['This book was written by a famous author.', '이 책은 유명한 작가가 썼습니다.', ''], ['The letter was sent yesterday.', '그 편지는 어제 발송되었습니다.', '']]},
+  {lv:'B2', f:'be + p.p. (+ by …)', ko:'~되다, ~받다 (수동태)', en:'passive voice', re:/\b(is|are|was|were|been|being)\s+(\w+ly\s+)?\w+(ed|en|wn|ght)\b|\b(is|are|was|were|been|being) (\w+ly )?(sent|made|held|kept|told|sold|found|built|paid|lost|done|left|hurt)\b/i, ex:[['This book was written by a famous author.', '이 책은 유명한 작가가 썼습니다.', ''], ['The letter was sent yesterday.', '그 편지는 어제 발송되었습니다.', '']]},
   {lv:'B2', f:'If + 과거, would + V', ko:'(만약) ~라면 ~할 텐데 (가정)', en:'second conditional: unreal or unlikely situation', re:/\bif\b.+\b(would|'d|wouldn't)\b/i, ex:[['If I had more time, I would learn Russian.', '시간이 더 있다면 러시아어를 배울 텐데요.', ''], ['If I were you, I would wait.', '제가 당신이라면 기다리겠어요.', '']]},
   {lv:'B2', f:'wish + 과거', ko:'~라면 좋을 텐데 (현재와 다른 소망)', en:'wishing that something were different', re:/\b(wish|wishes)\b/i, ex:[['I wish I knew the answer.', '답을 알면 좋을 텐데요.', ''], ['I wish I could stay longer.', '더 오래 머물 수 있으면 좋을 텐데요.', '']]},
-  {lv:'B2', f:'N + who / which / that …', ko:'~하는 (사람·것) (관계절)', en:'relative clause describing a noun', re:/\b\w+ (who|which) \w+/i, ex:[['The man who lives next door is a doctor.', '옆집에 사는 남자는 의사입니다.', ''], ['This is the book that I bought yesterday.', '이것이 제가 어제 산 책입니다.', '']]},
+  {lv:'B2', f:'N + who / which / that …', ko:'~하는 (사람·것) (관계절)', en:'relative clause describing a noun', re:/\b\w+ (who|which) \w+|\b(the|a|an) \w+ that (I|you|he|she|it|we|they|\w+s|\w+ed)\b/i, ex:[['The man who lives next door is a doctor.', '옆집에 사는 남자는 의사입니다.', ''], ['This is the book that I bought yesterday.', '이것이 제가 어제 산 책입니다.', '']]},
   {lv:'B2', f:'said / told + (that) + 과거', ko:'~라고 말했다 (간접화법)', en:'reported speech with a backshifted tense', re:/\b(said|told (me|him|her|us|them)) (that )?\w+/i, ex:[['She said that she was tired.', '그녀는 피곤하다고 말했습니다.', ''], ['He told me he would come.', '그는 오겠다고 저에게 말했습니다.', '']]},
+  {lv:'B1', f:'look forward to + N / V-ing', ko:'~을 고대하다, 기다리다', en:'being glad about something that is going to happen', re:/\blook(s|ed|ing)? forward to\b/i, ex:[['I look forward to seeing you.', '만나 뵙기를 기다리겠습니다.', ''], ["We're looking forward to the holidays.", '우리는 휴가를 고대하고 있습니다.', '']]},
+  {lv:'B1', f:'so + adj + that …', ko:'너무 ~해서 ~하다', en:'result: "so … that …"', re:/\bso \w+ that\b/i, ex:[['It was so cold that the river froze.', '너무 추워서 강이 얼었습니다.', ''], ['He was so tired that he fell asleep at once.', '그는 너무 피곤해서 바로 잠들었습니다.', '']]},
+  {lv:'B1', f:'Would you mind + V-ing?', ko:'~해 주시겠어요? (정중한 부탁)', en:'very polite request', re:/\bwould you mind\b/i, ex:[['Would you mind opening the window?', '창문을 열어 주시겠어요?', ''], ['Would you mind waiting a moment?', '잠시 기다려 주시겠어요?', '']]},
+  {lv:'B2', f:'not only … but also …', ko:'~뿐만 아니라 ~도', en:'adding a second point with emphasis', re:/\bnot only\b.+\bbut\b/i, ex:[['She speaks not only English but also French.', '그녀는 영어뿐만 아니라 프랑스어도 합니다.', ''], ['The book is not only useful but also fun.', '그 책은 유용할 뿐만 아니라 재미도 있습니다.', '']]},
 ],
 ru: [
   {lv:'A1', f:'Это + 주격', ko:'이것은(이 사람은) ~이다', en:'"This is …": Это + nominative', re:rx(NR + 'это(?!' + RU + ')'), ex:[['Это мой друг.', '이 사람은 제 친구입니다.', 'This is my friend.'], ['Это интересная книга.', '이것은 재미있는 책입니다.', 'This is an interesting book.']]},
@@ -4227,7 +4258,313 @@ ky: [
   {lv:'B2', f:'… үчүн', ko:'~을 위하여, ~하기 위해', en:'purpose or beneficiary: "for, in order to"', re:/үчүн/i, ex:[['Мен окуу үчүн келдим.', '저는 공부하러 왔습니다.', 'I came in order to study.'], ['Сен үчүн алдым.', '너를 위해 샀다.', 'I bought it for you.']]},
   {lv:'B2', f:'V-ып/-ип/-уп/-үп, … (부동사 연결)', ko:'~하고, ~해서 (동작을 이어 말하기)', en:'linking actions with a converb: "did X and then Y"', re:rx(KY + '+(ып|ип|уп|үп),'), ex:[['Ал үйгө келип, тамак ичти.', '그는 집에 와서 밥을 먹었습니다.', 'He came home and ate.'], ['Мен китеп окуп, уктадым.', '저는 책을 읽고 잤습니다.', 'I read a book and went to sleep.']]},
 ],
+ko: [
+  {lv:'A1', f:'N은/는 N이에요/예요', ko:'~은 ~이다', en:'"A is B" (polite)', re:/(은|는)\s.*(이에요|예요|입니다)/, ex:[['저는 학생이에요.', '', 'I am a student.'], ['이것은 제 가방이에요.', '', 'This is my bag.']]},
+  {lv:'A1', f:'N이/가 있어요 / 없어요', ko:'존재·소유', en:'there is / I have (있다), there is not / I do not have (없다)', re:/(^|\s)(?!수|적)[가-힣]+(이|가)\s*(있|없)(어요|습니다)/, ex:[['시간이 있어요.', '', 'I have time.'], ['우유가 없어요.', '', 'There is no milk.']]},
+  {lv:'A1', f:'N을/를 V-아요/어요', ko:'~을 ~하다', en:'object + verb, polite present', re:/[가-힣](을|를)\s+([가-힣]+\s+)?[가-힣]+(요|니다)/, ex:[['저는 커피를 마셔요.', '', 'I drink coffee.'], ['동생이 책을 읽어요.', '', 'My younger sibling reads a book.']]},
+  {lv:'A1', f:'N에 가요 / N에서 V', ko:'가는 곳(에) / 행동하는 곳(에서)', en:'에 marks a destination, 에서 the place of an action', re:/[가-힣]에\s+(가|갔|갑|와|왔|옵)|[가-힣]에서\s/, ex:[['내일 병원에 가요.', '', 'I am going to the hospital tomorrow.'], ['도서관에서 공부해요.', '', 'I study at the library.']]},
+  {lv:'A2', f:'V-고 싶어요', ko:'~하기를 바라다', en:'wanting to do something', re:/고\s*싶/, ex:[['한국에 가고 싶어요.', '', 'I want to go to Korea.'], ['물을 마시고 싶어요.', '', 'I want to drink water.']]},
+  {lv:'A2', f:'V-(으)ㄹ 수 있어요 / 없어요', ko:'능력·가능', en:'can / cannot do', re:/수\s*(는|가|도)?\s*(있|없)/, ex:[['수영할 수 있어요.', '', 'I can swim.'], ['지금은 갈 수 없어요.', '', 'I cannot go now.']]},
+  {lv:'A2', f:'V-아야/어야 해요', ko:'의무·필요', en:'have to, must', re:/(아야|어야|해야|여야|야)\s*(해|한|합|하|돼|됩|된)/, ex:[['숙제를 해야 해요.', '', 'I have to do my homework.'], ['일찍 일어나야 해요.', '', 'I have to get up early.']]},
+  {lv:'A2', f:'V-고 있어요', ko:'진행', en:'be doing (in progress)', re:/고\s*(있|계)/, ex:[['지금 밥을 먹고 있어요.', '', 'I am eating now.'], ['아이가 자고 있어요.', '', 'The child is sleeping.']]},
+  {lv:'B1', f:'V-아서/어서', ko:'이유·순서', en:'because; and then', re:rx('(^|[^그혼])[' + KO_V + ']서\\s'), ex:[['비가 와서 집에 있었어요.', '', 'It rained, so I stayed at home.'], ['배가 고파서 빵을 먹었어요.', '', 'I was hungry, so I ate some bread.']]},
+  {lv:'B1', f:'V-(으)면', ko:'조건', en:'if, when', re:/[가-힣]*[^화반측장]면\s/, ex:[['시간이 있으면 오세요.', '', 'Come if you have time.'], ['봄이 되면 꽃이 펴요.', '', 'When spring comes, flowers bloom.']]},
+  {lv:'B1', f:'V-(으)ㄴ 적이 있어요', ko:'경험', en:'have done before', re:/적이?\s*(있|없)/, ex:[['제주도에 가 본 적이 있어요.', '', 'I have been to Jeju Island.'], ['김치를 만든 적이 없어요.', '', 'I have never made kimchi.']]},
+  {lv:'B2', f:'V-기 때문에', ko:'이유(글말·격식)', en:'because (more formal)', re:/때문에/, ex:[['내일 시험이 있기 때문에 공부해야 해요.', '', 'I have to study because I have an exam tomorrow.'], ['길이 막혔기 때문에 늦었어요.', '', 'I was late because of the traffic.']]},
+  {lv:'B2', f:'V-(으)ㄹ수록', ko:'정도가 더해 감', en:'the more …, the more …', re:/ㄹ수록|[가-힣]수록/, ex:[['한국어는 배울수록 재미있어요.', '', 'The more I learn Korean, the more fun it is.'], ['날이 갈수록 추워져요.', '', 'It gets colder day by day.']]},
+],
+ja: [
+  {lv:'A1', f:'N は N です', ko:'~은 ~입니다', en:'"A is B" (polite)', re:/は.+(です|ではありません|じゃないです)/, ex:[['私は学生です。', '저는 학생입니다.', 'I am a student.'], ['これは私の本です。', '이것은 제 책입니다.', 'This is my book.']]},
+  {lv:'A1', f:'N が あります / います', ko:'~이 있습니다 (사물·식물 / 사람·동물)', en:'there is: あります for things, います for people and animals', re:/[^と]が[^。でて]*(あります|います)/, ex:[['机の上に本があります。', '책상 위에 책이 있습니다.', 'There is a book on the desk.'], ['庭に猫がいます。', '마당에 고양이가 있습니다.', 'There is a cat in the garden.']]},
+  {lv:'A1', f:'N を V-ます', ko:'~을 ~합니다', en:'object + verb, polite present', re:/を[^。]*(ます|ました|ません)/, ex:[['毎朝コーヒーを飲みます。', '매일 아침 커피를 마십니다.', 'I drink coffee every morning.'], ['妹は本を読みます。', '여동생은 책을 읽습니다.', 'My younger sister reads books.']]},
+  {lv:'A1', f:'N に / へ 行きます', ko:'~에 갑니다', en:'going to a place', re:/(に|へ)(行|い)(き|っ|く|こ)/, ex:[['明日、京都に行きます。', '내일 교토에 갑니다.', 'I am going to Kyoto tomorrow.'], ['学校へ行きます。', '학교에 갑니다.', 'I go to school.']]},
+  {lv:'A2', f:'V-たい です', ko:'~하고 싶습니다', en:'wanting to do something', re:/[きぎしちにびみりいえけせてねべめれ]たい/, ex:[['日本へ行きたいです。', '일본에 가고 싶습니다.', 'I want to go to Japan.'], ['水が飲みたいです。', '물을 마시고 싶습니다.', 'I want to drink water.']]},
+  {lv:'A2', f:'V-て ください', ko:'~해 주세요', en:'please do …', re:/(て|で)(ください|下さい)/, ex:[['ここに名前を書いてください。', '여기에 이름을 써 주세요.', 'Please write your name here.'], ['少し待ってください。', '조금 기다려 주세요.', 'Please wait a moment.']]},
+  {lv:'A2', f:'V-て います', ko:'~하고 있습니다', en:'be doing; a continuing state', re:/(て|で)(います|いる|いた|いました)/, ex:[['今、昼ご飯を食べています。', '지금 점심을 먹고 있습니다.', 'I am eating lunch now.'], ['雨が降っています。', '비가 오고 있습니다.', 'It is raining.']]},
+  {lv:'A2', f:'V-る こと が できます', ko:'~할 수 있습니다', en:'can do', re:/こと(が|は|も)でき/, ex:[['私は泳ぐことができます。', '저는 수영할 수 있습니다.', 'I can swim.'], ['ここで本を借りることができます。', '여기에서 책을 빌릴 수 있습니다.', 'You can borrow books here.']]},
+  {lv:'B1', f:'V-なければ なりません', ko:'~해야 합니다', en:'have to, must', re:/なければ(なり|なら|いけ)|なきゃ|ないといけ/, ex:[['もう帰らなければなりません。', '이제 돌아가야 합니다.', 'I have to go home now.'], ['薬を飲まなければなりません。', '약을 먹어야 합니다.', 'I have to take medicine.']]},
+  {lv:'B1', f:'V-た こと が あります', ko:'~한 적이 있습니다', en:'have done before', re:/(た|だ)こと(が|は)(あ|な)/, ex:[['富士山に登ったことがあります。', '후지산에 올라간 적이 있습니다.', 'I have climbed Mt. Fuji.'], ['納豆を食べたことがありません。', '낫토를 먹은 적이 없습니다.', 'I have never eaten natto.']]},
+  {lv:'B1', f:'… から / ので', ko:'~이기 때문에', en:'because, so', re:/(ですから|ますから|だから|ので|たから|いから)/, ex:[['時間がないので、急ぎましょう。', '시간이 없으니 서두릅시다.', 'We have no time, so let’s hurry.'], ['暑いから、窓を開けました。', '더워서 창문을 열었습니다.', 'It was hot, so I opened the window.']]},
+  {lv:'B2', f:'V-ば / V-たら', ko:'~하면', en:'if, when', re:/(えば|けば|せば|てば|めば|[^け]れば|[^な]ければ)|(た|だ)ら、/, ex:[['安ければ、買います。', '싸면 사겠습니다.', 'If it is cheap, I will buy it.'], ['駅に着いたら、電話してください。', '역에 도착하면 전화해 주세요.', 'Please call me when you get to the station.']]},
+  {lv:'B2', f:'N に V-(ら)れます', ko:'~에게 ~받다·~당하다 (수동)', en:'passive: be done by someone', re:/に.*(られ|され|まれ|かれ|われ)(ます|まし|た|る)/, ex:[['先生に褒められました。', '선생님께 칭찬받았습니다.', 'I was praised by the teacher.'], ['犬に手をかまれました。', '개에게 손을 물렸습니다.', 'I was bitten on the hand by a dog.']]},
+],
+zh: [
+  {lv:'A1', f:'N 是 N', ko:'~은 ~이다', en:'"A is B"', re:/(^|[^但可还要总于還總於])是/, ex:[['我是学生。', '저는 학생입니다.', 'I am a student.'], ['这是我的书。', '이것은 제 책입니다.', 'This is my book.']]},
+  {lv:'A1', f:'N 有 / 没有 N', ko:'~이 있다 / 없다', en:'have / there is; negative with 没有', re:/(^|[^所只还還])有(?!点|點|些|时候|時候|时，|的|过|過)/, ex:[['我有两个孩子。', '저는 아이가 둘 있습니다.', 'I have two children.'], ['我没有时间。', '저는 시간이 없습니다.', 'I do not have time.']]},
+  {lv:'A1', f:'N 在 + 장소', ko:'~에 있다', en:'being at a place', re:/在(家|这|這|那|哪|[^，。？！]*(上|里|裡|下|边|邊|面|旁|校|店|馆|館|京|国|國|室|外|内))/, ex:[['他在家。', '그는 집에 있습니다.', 'He is at home.'], ['我的手机在桌子上。', '제 휴대폰은 탁자 위에 있습니다.', 'My phone is on the table.']]},
+  {lv:'A1', f:'… 吗？', ko:'~입니까? (예/아니요 물음)', en:'yes/no question', re:/[吗嗎]/, ex:[['你是老师吗？', '당신은 선생님입니까?', 'Are you a teacher?'], ['你喜欢喝茶吗？', '차 마시는 것을 좋아합니까?', 'Do you like drinking tea?']]},
+  {lv:'A2', f:'想 / 要 + V', ko:'~하고 싶다 / ~하려 하다', en:'want to / be going to', re:/(想|要)[^要的，。]/, ex:[['我想去中国。', '저는 중국에 가고 싶습니다.', 'I want to go to China.'], ['我要买一杯咖啡。', '커피 한 잔을 사려고 합니다.', 'I want to buy a cup of coffee.']]},
+  {lv:'A2', f:'会 / 能 / 可以 + V', ko:'~할 줄 알다 / ~할 수 있다 / ~해도 된다', en:'learned skill / ability / permission', re:/(^|[^机機社约約宴])(会|會)(?!议|議|员|員)|可以|(^|[^可功性才])能(?!力|量)/, ex:[['她会说汉语。', '그녀는 중국어를 할 줄 압니다.', 'She can speak Chinese.'], ['这里可以拍照吗？', '여기서 사진을 찍어도 됩니까?', 'May I take photos here?']]},
+  {lv:'A2', f:'V + 了', ko:'~했다 (완료·변화)', en:'completed action or change', re:/[^为為]了(?!解|不起)/, ex:[['我吃了早饭。', '저는 아침을 먹었습니다.', 'I ate breakfast.'], ['下雨了。', '비가 오네요.', 'It has started raining.']]},
+  {lv:'A2', f:'A 比 B + adj', ko:'A는 B보다 ~하다', en:'comparison: A is more … than B', re:/比(?!较|較|如|赛|賽)/, ex:[['今天比昨天冷。', '오늘은 어제보다 춥습니다.', 'Today is colder than yesterday.'], ['哥哥比我高。', '형은 저보다 큽니다.', 'My older brother is taller than me.']]},
+  {lv:'B1', f:'V + 过', ko:'~한 적이 있다', en:'have done before', re:/[^，。通不超经經]([过過])(?!去|年|来|來)/, ex:[['我去过北京。', '저는 베이징에 가 본 적이 있습니다.', 'I have been to Beijing.'], ['我没看过这部电影。', '저는 이 영화를 본 적이 없습니다.', 'I have not seen this film.']]},
+  {lv:'B1', f:'因为 …，所以 …', ko:'~이기 때문에 ~하다', en:'because …, (so) …', re:/(因为|因為)/, ex:[['因为下雨，所以我没去。', '비가 와서 저는 가지 않았습니다.', 'I did not go because it was raining.'], ['因为太忙，所以我忘了。', '너무 바빠서 잊어버렸습니다.', 'I forgot because I was too busy.']]},
+  {lv:'B1', f:'如果 …，就 …', ko:'만약 ~하면 ~하다', en:'if …, then …', re:/(如果|要是)/, ex:[['如果明天下雨，我就不去。', '내일 비가 오면 저는 가지 않겠습니다.', 'If it rains tomorrow, I will not go.'], ['如果你有问题，就问我。', '질문이 있으면 저에게 물어보세요.', 'If you have a question, ask me.']]},
+  {lv:'B2', f:'把 + N + V + 결과', ko:'~을 (어떻게) 해 버리다·해 놓다', en:'把 moves the object before the verb to show what happens to it', re:/(^|[^一两兩几幾])把/, ex:[['请把门关上。', '문을 닫아 주세요.', 'Please close the door.'], ['我把作业做完了。', '저는 숙제를 다 했습니다.', 'I have finished my homework.']]},
+  {lv:'B2', f:'N 被 (N) + V', ko:'~에게 ~당하다 (피동)', en:'passive: be done (by …)', re:/被(?!子)/, ex:[['我的自行车被偷了。', '제 자전거를 도둑맞았습니다.', 'My bicycle was stolen.'], ['蛋糕被弟弟吃了。', '케이크를 남동생이 먹어 버렸습니다.', 'The cake was eaten by my younger brother.']]},
+],
+fr: [
+  {lv:'A1', f:"C'est / Ce sont + N", ko:'이것은(그것은) ~이다', en:'this is / these are', re:/\b(c['’]est|ce sont)\b/i, ex:[["C'est mon ami.", '이 사람은 제 친구입니다.', 'This is my friend.'], ['Ce sont mes livres.', '이것들은 제 책입니다.', 'These are my books.']]},
+  {lv:'A1', f:'Il y a + N', ko:'~이 있다', en:'there is / there are', re:/\bil (y a|n['’]y a)\b/i, ex:[['Il y a un chat dans le jardin.', '정원에 고양이가 있습니다.', 'There is a cat in the garden.'], ["Il n'y a pas de pain.", '빵이 없습니다.', 'There is no bread.']]},
+  {lv:'A1', f:'ne … pas', ko:'~하지 않다 (부정)', en:'negation around the verb', re:/(^|\s)(ne |n['’])\S+ (\S+ )?pas\b/i, ex:[['Je ne parle pas allemand.', '저는 독일어를 하지 못합니다.', 'I do not speak German.'], ["Elle n'est pas fatiguée.", '그녀는 피곤하지 않습니다.', 'She is not tired.']]},
+  {lv:'A1', f:'aimer + N / INF', ko:'~을 좋아하다', en:'liking things and activities', re:/\b(aime|aimes|aimons|aimez|aiment)\b/i, ex:[["J'aime le café.", '저는 커피를 좋아합니다.', 'I like coffee.'], ['Elle aime lire.', '그녀는 읽기를 좋아합니다.', 'She likes reading.']]},
+  {lv:'A2', f:'aller + INF', ko:'~할 것이다 (가까운 미래)', en:'near future: be going to', re:/(^|[^\p{L}])(vais|vas|va|allons|allez|vont) (\S+ )?\p{L}\S*(er|ir|re)(?!\p{L})/iu, ex:[['Je vais partir demain.', '저는 내일 떠날 것입니다.', 'I am going to leave tomorrow.'], ['Nous allons manger au restaurant.', '우리는 식당에서 식사할 것입니다.', 'We are going to eat at a restaurant.']]},
+  {lv:'A2', f:'Je voudrais + N / INF', ko:'~하고 싶습니다 (공손)', en:'polite wish or request', re:/\b(voudrais|voudrait|voudrions|aimerais|aimerait)\b/i, ex:[['Je voudrais un café, s’il vous plaît.', '커피 한 잔 부탁합니다.', 'I would like a coffee, please.'], ['Je voudrais réserver une chambre.', '방을 하나 예약하고 싶습니다.', 'I would like to book a room.']]},
+  {lv:'A2', f:'avoir / être + p.p. (passé composé)', ko:'~했다 (복합과거)', en:'completed past; être with verbs like aller, venir', re:/(^|[\s'’])(ai|as|a|avons|avez|ont|suis|es|est|sommes|êtes|sont) ((pas|déjà|bien|beaucoup|jamais|encore) )?(?!fatigué|occupé|marié|âgé|pressé|situé|désolé)(\p{L}*é|fait|dit|pris|mis|vu|bu|lu|eu|venu|parti|sorti|fini|reçu|su|pu|dû|écrit|compris|appris|perdu|vendu|entendu|attendu|répondu|choisi|dormi|né|mort|descendu)(e|s|es)?(?!\p{L})/iu, ex:[["J'ai mangé une pomme.", '저는 사과를 하나 먹었습니다.', 'I ate an apple.'], ['Elle est allée à Paris.', '그녀는 파리에 갔습니다.', 'She went to Paris.']]},
+  {lv:'A2', f:'devoir / pouvoir / vouloir + INF', ko:'~해야 한다 / ~할 수 있다 / ~하고 싶다', en:'must / can / want to', re:/(^|[^\p{L}])(dois|doit|devons|devez|doivent|peux|peut|pouvons|pouvez|peuvent|veux|veut|voulons|voulez|veulent)([ -](je|tu|il|elle|on|nous|vous|ils|elles))? (\S+ )?\S+(er|ir|re)(?!\p{L})/iu, ex:[['Je dois travailler ce soir.', '저는 오늘 저녁에 일해야 합니다.', 'I have to work this evening.'], ["Pouvez-vous m'aider ?", '저를 도와주실 수 있나요?', 'Can you help me?']]},
+  {lv:'B1', f:'imparfait: -ais, -ait, -ions …', ko:'~하곤 했다, ~하고 있었다 (반과거)', en:'past habit, description or background', re:/(^|[^\p{L}])(je |j['’]|tu |il |elle |on |nous |vous |ils |elles )(ne |n['’])?(?!(fais|fait|sais|sait|vais|connais|plais)(?!\p{L}))\p{L}*[^r\s](ais|ait|ions|iez|aient)(?!\p{L})/iu, ex:[["Quand j'étais petit, j'habitais à Lyon.", '어렸을 때 저는 리옹에 살았습니다.', 'When I was little, I lived in Lyon.'], ['Il pleuvait beaucoup.', '비가 많이 오고 있었습니다.', 'It was raining a lot.']]},
+  {lv:'B1', f:'Si + 현재, 미래', ko:'~하면 ~할 것이다 (조건)', en:'real condition: si + present, future', re:/\b(si|s['’]il)\b.+\S+(rai|ras|ra|rons|rez|ront)\b/i, ex:[["S'il fait beau, nous irons à la plage.", '날씨가 좋으면 우리는 해변에 갈 것입니다.', 'If the weather is nice, we will go to the beach.'], ['Si tu viens, je serai content.', '네가 오면 나는 기쁠 거야.', 'If you come, I will be happy.']]},
+  {lv:'B1', f:'N + qui / que …', ko:'~하는 (사람·것) (관계절)', en:'relative clause: qui = subject, que = object', re:/(^|\s)(le |la |les |l['’]|un |une |des |ce |cette |ces |mon |ma |mes )\S+ (qui|que|qu['’])/iu, ex:[["L'homme qui parle est mon père.", '말하고 있는 남자는 제 아버지입니다.', 'The man who is speaking is my father.'], ["Le livre que je lis est intéressant.", '제가 읽는 책은 재미있습니다.', 'The book I am reading is interesting.']]},
+  {lv:'B2', f:'Il faut que + subjonctif', ko:'~해야 한다 (접속법)', en:'necessity with the subjunctive', re:/\b(il faut|il faudrait) (que|qu['’])/i, ex:[['Il faut que je parte.', '저는 떠나야 합니다.', 'I have to leave.'], ['Il faut que tu fasses attention.', '너는 조심해야 해.', 'You have to be careful.']]},
+  {lv:'B2', f:'Si + imparfait, conditionnel', ko:'(만약) ~라면 ~할 텐데 (가정)', en:'unreal condition', re:/\b(si|s['’]il)\b.+\b\S+(rais|rait|rions|riez|raient)\b/i, ex:[["Si j'avais le temps, je voyagerais plus.", '시간이 있다면 여행을 더 할 텐데요.', 'If I had time, I would travel more.'], ["Si j'étais riche, j'achèterais une maison.", '부자라면 집을 살 텐데요.', 'If I were rich, I would buy a house.']]},
+],
+de: [
+  {lv:'A1', f:'Das ist / Das sind + N', ko:'이것은 ~이다', en:'this is / these are', re:/\bdas (ist|sind)\b/i, ex:[['Das ist mein Bruder.', '이 사람은 제 형(남동생)입니다.', 'This is my brother.'], ['Das sind meine Bücher.', '이것들은 제 책입니다.', 'These are my books.']]},
+  {lv:'A1', f:'haben + 대격', ko:'~을 가지고 있다 (목적어는 대격)', en:'having something (accusative object)', re:/\b(habe|hast|hat|haben|habt) (ein|eine|einen|kein|keine|keinen|zwei|drei)\b/i, ex:[['Ich habe einen Hund.', '저는 개가 한 마리 있습니다.', 'I have a dog.'], ['Wir haben keine Zeit.', '우리는 시간이 없습니다.', 'We have no time.']]},
+  {lv:'A1', f:'Es gibt + 대격', ko:'~이 있다', en:'there is / there are', re:/\b(es gibt|gibt es)\b/i, ex:[['Es gibt hier einen Park.', '여기에 공원이 있습니다.', 'There is a park here.'], ['Gibt es noch Kaffee?', '커피가 아직 있습니까?', 'Is there any coffee left?']]},
+  {lv:'A1', f:'nicht / kein', ko:'~하지 않다 / ~이 없다 (부정)', en:'negation: nicht for verbs and adjectives, kein for nouns', re:/\b(nicht|kein|keine|keinen|keinem|keiner)\b/i, ex:[['Ich verstehe das nicht.', '저는 그것을 이해하지 못합니다.', 'I do not understand that.'], ['Er trinkt keinen Alkohol.', '그는 술을 마시지 않습니다.', 'He does not drink alcohol.']]},
+  {lv:'A2', f:'können / müssen / wollen … INF', ko:'~할 수 있다 / ~해야 한다 / ~하려 하다 (부정사는 문장 끝)', en:'modal verb, with the infinitive at the end', re:/\b(kann|kannst|können|könnt|muss|musst|müssen|müsst|will|willst|wollen|wollt|soll|sollst|sollen|darf|darfst|dürfen)\b/i, ex:[['Ich kann gut schwimmen.', '저는 수영을 잘합니다.', 'I can swim well.'], ['Wir müssen jetzt gehen.', '우리는 이제 가야 합니다.', 'We have to go now.']]},
+  {lv:'A2', f:'Ich möchte + N / INF', ko:'~하고 싶습니다 (공손)', en:'polite wish or request', re:/\b(möchte|möchtest|möchten|möchtet)\b/i, ex:[['Ich möchte einen Kaffee.', '커피 한 잔 부탁합니다.', 'I would like a coffee.'], ['Ich möchte Deutsch lernen.', '저는 독일어를 배우고 싶습니다.', 'I would like to learn German.']]},
+  {lv:'A2', f:'haben / sein … p.p. (Perfekt)', ko:'~했다 (현재완료형 과거, 과거분사는 문장 끝)', en:'spoken past; the participle goes to the end', re:/(^|[^\p{L}])(habe|hast|hat|haben|habt|bin|bist|ist|sind|seid) (.* )?(?!gegen(?!\p{L}))\p{L}*ge\p{L}+(t|en)(?!\p{L})/iu, ex:[['Ich habe gestern Fußball gespielt.', '저는 어제 축구를 했습니다.', 'I played football yesterday.'], ['Sie ist nach Berlin gefahren.', '그녀는 베를린에 갔습니다.', 'She went to Berlin.']]},
+  {lv:'A2', f:'adj-er als', ko:'~보다 더 ~하다', en:'comparing two things', re:/\b\S+er als\b/i, ex:[['Mein Bruder ist größer als ich.', '제 형은 저보다 큽니다.', 'My brother is taller than me.'], ['Der Zug ist schneller als der Bus.', '기차가 버스보다 빠릅니다.', 'The train is faster than the bus.']]},
+  {lv:'B1', f:'…, weil … V', ko:'~하기 때문에 (동사는 절의 끝)', en:'because; the verb goes to the end of the clause', re:/\bweil\b/i, ex:[['Ich bleibe zu Hause, weil ich krank bin.', '저는 아파서 집에 있습니다.', 'I am staying at home because I am ill.'], ['Er lernt, weil er eine Prüfung hat.', '그는 시험이 있어서 공부합니다.', 'He is studying because he has an exam.']]},
+  {lv:'B1', f:'…, dass … V', ko:'~라는 것 (동사는 절의 끝)', en:'that-clause; the verb goes to the end', re:/\bdass\b/i, ex:[['Ich glaube, dass er recht hat.', '저는 그가 옳다고 생각합니다.', 'I think that he is right.'], ['Es ist schön, dass du da bist.', '네가 와서 좋다.', 'It is nice that you are here.']]},
+  {lv:'B1', f:'Wenn … V, V …', ko:'~하면, ~할 때', en:'if / when; the main clause starts with the verb', re:/\bwenn\b/i, ex:[['Wenn es regnet, bleiben wir zu Hause.', '비가 오면 우리는 집에 있습니다.', 'If it rains, we stay at home.'], ['Ruf mich an, wenn du Zeit hast.', '시간 있을 때 전화해.', 'Call me when you have time.']]},
+  {lv:'B2', f:'werden + p.p. (Passiv)', ko:'~되다, ~받다 (수동태)', en:'passive voice', re:/\b(werde|wirst|wird|werden|werdet|wurde|wurden)\b.*\b\S*(ge\S+|ver\S+|be\S+|er\S+)(t|en)\b/i, ex:[['Das Haus wird gebaut.', '그 집은 지어지고 있습니다.', 'The house is being built.'], ['Das Buch wurde 1950 geschrieben.', '그 책은 1950년에 쓰였습니다.', 'The book was written in 1950.']]},
+  {lv:'B2', f:'Wenn … wäre / hätte, würde … INF', ko:'(만약) ~라면 ~할 텐데 (가정)', en:'unreal condition (Konjunktiv II)', re:/\b(wäre|wären|hätte|hätten|würde|würden|würdest)\b/i, ex:[['Wenn ich mehr Zeit hätte, würde ich mehr lesen.', '시간이 더 있다면 더 읽을 텐데요.', 'If I had more time, I would read more.'], ['Wenn ich reich wäre, würde ich reisen.', '부자라면 여행을 할 텐데요.', 'If I were rich, I would travel.']]},
+],
+id: [
+  {lv:'A1', f:'Ini / Itu + N', ko:'이것은 / 저것은 ~이다', en:'this is / that is (no verb "be")', re:/^(ini|itu)\s/i, ex:[['Ini buku saya.', '이것은 제 책입니다.', 'This is my book.'], ['Itu rumah kami.', '저것은 우리 집입니다.', 'That is our house.']]},
+  {lv:'A1', f:'Ada + N', ko:'~이 있다', en:'there is / there are', re:/\bada\b/i, ex:[['Ada banyak orang di pasar.', '시장에 사람이 많습니다.', 'There are many people at the market.'], ['Tidak ada air.', '물이 없습니다.', 'There is no water.']]},
+  {lv:'A1', f:'tidak + V/adj · bukan + N', ko:'~하지 않다 / ~이 아니다', en:'negation: tidak for verbs and adjectives, bukan for nouns', re:/\b(tidak|bukan)\b/i, ex:[['Saya tidak minum kopi.', '저는 커피를 마시지 않습니다.', 'I do not drink coffee.'], ['Dia bukan guru.', '그는 교사가 아닙니다.', 'He is not a teacher.']]},
+  {lv:'A2', f:'sudah / belum + V', ko:'이미 ~했다 / 아직 ~하지 않았다', en:'already / not yet', re:/\b(sudah|belum)\b/i, ex:[['Saya sudah makan.', '저는 이미 먹었습니다.', 'I have already eaten.'], ['Dia belum datang.', '그는 아직 오지 않았습니다.', 'He has not come yet.']]},
+  {lv:'A2', f:'sedang + V', ko:'~하고 있다', en:'be doing (in progress)', re:/\bsedang\b/i, ex:[['Ibu sedang memasak.', '어머니는 요리하고 계십니다.', 'Mother is cooking.'], ['Kami sedang belajar.', '우리는 공부하고 있습니다.', 'We are studying.']]},
+  {lv:'A2', f:'mau / ingin + V', ko:'~하고 싶다', en:'want to', re:/\b(mau|ingin)\b/i, ex:[['Saya mau pergi ke Bali.', '저는 발리에 가고 싶습니다.', 'I want to go to Bali.'], ['Saya ingin belajar bahasa Indonesia.', '저는 인도네시아어를 배우고 싶습니다.', 'I want to learn Indonesian.']]},
+  {lv:'A2', f:'bisa / harus + V', ko:'~할 수 있다 / ~해야 한다', en:'can / must', re:/\b(bisa|dapat|harus)\b/i, ex:[['Saya bisa berenang.', '저는 수영할 수 있습니다.', 'I can swim.'], ['Kita harus berangkat sekarang.', '우리는 지금 출발해야 합니다.', 'We have to leave now.']]},
+  {lv:'A2', f:'lebih + adj + daripada', ko:'~보다 더 ~하다', en:'comparing two things', re:/\blebih \S+ (dari|daripada)\b/i, ex:[['Kakak lebih tinggi daripada saya.', '형(누나)은 저보다 큽니다.', 'My older sibling is taller than me.'], ['Kereta lebih cepat daripada bus.', '기차가 버스보다 빠릅니다.', 'The train is faster than the bus.']]},
+  {lv:'B1', f:'karena …', ko:'~하기 때문에', en:'because', re:/\bkarena\b/i, ex:[['Saya tidak datang karena sakit.', '저는 아파서 오지 않았습니다.', 'I did not come because I was ill.'], ['Dia senang karena lulus ujian.', '그는 시험에 합격해서 기뻐합니다.', 'He is happy because he passed the exam.']]},
+  {lv:'B1', f:'kalau / jika …', ko:'~하면', en:'if, when', re:/\b(kalau|jika)\b/i, ex:[['Kalau hujan, kami di rumah saja.', '비가 오면 우리는 그냥 집에 있습니다.', 'If it rains, we just stay at home.'], ['Hubungi saya jika ada masalah.', '문제가 있으면 저에게 연락하세요.', 'Contact me if there is a problem.']]},
+  {lv:'B1', f:'N + yang …', ko:'~하는 (사람·것) (관계절)', en:'relative clause', re:/\byang\b/i, ex:[['Buku yang saya baca sangat menarik.', '제가 읽는 책은 아주 재미있습니다.', 'The book I am reading is very interesting.'], ['Orang yang duduk di sana adalah guru saya.', '저기 앉아 있는 사람은 제 선생님입니다.', 'The person sitting there is my teacher.']]},
+  {lv:'B2', f:'di- + V (pasif)', ko:'~되다, ~받다 (수동)', en:'passive with the prefix di-', re:/\bdi(?!ngin|nding|skusi|rinya|rimu|riku|plom|gital)[a-z]{4,}\b/i, ex:[['Rumah ini dibangun tahun 1990.', '이 집은 1990년에 지어졌습니다.', 'This house was built in 1990.'], ['Surat itu ditulis oleh ayah saya.', '그 편지는 제 아버지가 썼습니다.', 'That letter was written by my father.']]},
+],
 };
+// 패턴 틀에 쓴 한국어 문법 용어 → 국제적으로 통하는 약어
+const PFORM = [['불완료체 부정사', 'imperfective INF'], ['불완료체', 'imperfective'], ['완료체', 'perfective'], ['소유 어미', 'POSS'], ['인칭 어미', 'PERS'], ['동사 현재 인칭 변화', 'present tense'], ['상태 부사', 'state adverb'],
+  ['부동사 연결', 'converb'], ['부동사', 'adverbial participle'], ['관계절', 'relative clause'], ['전치격', 'PREP'], ['생격', 'GEN'], ['주격', 'NOM'], ['여격', 'DAT'], ['대격', 'ACC'], ['탈격', 'ABL'], ['조격', 'INS'], ['처격', 'LOC'],
+  ['부정사', 'INF'], ['현재·미래', 'present-future'], ['현재', 'present'], ['과거', 'past'], ['조건', 'conditional'], ['동사', 'verb'], ['수 +', 'NUM +'],
+  ['장소', 'place'], ['결과', 'result'], ['미래', 'future']];
+
+/* ───────── 예문 · 패턴 (전체 화면과 작은 번역 창 공용) ─────────
+   지어낸 예문은 쓰지 않는다. 출처: ① 성경 원어 낱말 → 앱에 든 본문(WLC·SBLGNT)과 World English Bible ② 내장 패턴 예문
+   ③ Tatoeba(사람이 쓴 문장, CC BY 2.0 FR) ④ Google 사전 예문(영어·프랑스어·독일어 등, ③이 없을 때). 뜻은 사람이 옮긴 것이 있으면 그것을, 없으면 자동 번역임을 밝힌다. */
+const EX_S = {
+  h:['Example sentences','예문','例文','例句','例句','Phrases d’exemple','Beispielsätze','Примеры предложений','Мисал сүйлөмдөр','Contoh kalimat'],
+  sub:['two real sentences that use it','이 표현이 쓰인 실제 문장 2개','この表現を使った実際の文を2つ','使用该表达的两个真实句子','使用該表達的兩個真實句子','deux phrases réelles qui l’utilisent','zwei echte Sätze damit','два реальных предложения с этим выражением','ушул сөз колдонулган эки чыныгы сүйлөм','dua kalimat nyata yang memakainya'],
+  load:['Finding example sentences…','예문을 찾는 중…','例文を探しています…','正在查找例句…','正在查找例句…','Recherche d’exemples…','Beispiele werden gesucht…','Ищу примеры…','Мисалдар изделүүдө…','Mencari contoh kalimat…'],
+  none:['No verified example was found. (Made-up sentences are never shown.)','확인된 예문을 찾지 못했습니다. (지어낸 문장은 보여 주지 않습니다.)','確認できる例文が見つかりませんでした。（作り物の文は表示しません。）','没有找到可靠的例句。（不会显示编造的句子。）','沒有找到可靠的例句。（不會顯示編造的句子。）','Aucun exemple vérifié trouvé. (Aucune phrase inventée n’est affichée.)','Kein geprüftes Beispiel gefunden. (Erfundene Sätze werden nie gezeigt.)','Проверенных примеров не найдено. (Выдуманные предложения не показываются.)','Текшерилген мисал табылган жок. (Ойдон чыгарылган сүйлөм көрсөтүлбөйт.)','Contoh terverifikasi tidak ditemukan. (Kalimat karangan tidak pernah ditampilkan.)'],
+  off:['Examples could not be loaded. Check the internet connection.','예문을 불러오지 못했습니다. 인터넷 연결을 확인하세요.','例文を読み込めませんでした。インターネット接続を確認してください。','无法加载例句。请检查网络连接。','無法載入例句。請檢查網路連線。','Impossible de charger les exemples. Vérifiez la connexion Internet.','Beispiele konnten nicht geladen werden. Bitte Internetverbindung prüfen.','Не удалось загрузить примеры. Проверьте подключение к интернету.','Мисалдар жүктөлгөн жок. Интернетти текшериңиз.','Contoh tidak dapat dimuat. Periksa koneksi internet.'],
+  hum:['human translation','사람 번역','人による翻訳','人工翻译','人工翻譯','traduction humaine','von Menschen übersetzt','перевод человека','адам которгон','terjemahan manusia'],
+  mt:['automatic translation','자동 번역','自動翻訳','自动翻译','自動翻譯','traduction automatique','automatisch übersetzt','автоперевод','автоматтык котормо','terjemahan otomatis'],
+  core:['built-in example','내장 예문','内蔵の例文','内置例句','內建例句','exemple intégré','eingebautes Beispiel','встроенный пример','орнотулган мисал','contoh bawaan'],
+  bnote:['Shown from the word data of the text (WLC / SBLGNT), so punctuation and some accents are simplified.','본문(WLC·SBLGNT)의 낱말 자료로 보여 주므로 문장 부호와 일부 악센트는 단순하게 표시됩니다.','本文（WLC・SBLGNT）の単語データから表示するため、句読点と一部のアクセントは簡略化されています。','根据原文（WLC、SBLGNT）的词语资料显示，标点和部分重音有所简化。','根據原文（WLC、SBLGNT）的詞語資料顯示，標點和部分重音有所簡化。','Affiché à partir des données de mots du texte (WLC / SBLGNT) : ponctuation et certains accents simplifiés.','Aus den Wortdaten des Textes (WLC / SBLGNT): Satzzeichen und einige Akzente sind vereinfacht.','Показано по пословным данным текста (WLC / SBLGNT): пунктуация и часть ударений упрощены.','Тексттин сөз маалыматынан (WLC / SBLGNT) көрсөтүлдү: тыныш белгилер жана айрым басымдар жөнөкөйлөтүлгөн.','Ditampilkan dari data kata teks (WLC / SBLGNT); tanda baca dan sebagian aksen disederhanakan.'],
+  cloze:['Fill the blank','빈칸 연습','穴埋め練習','填空练习','填空練習','Texte à trou','Lückentext','Вставить слово','Бош орунду толтур','Isi rumpang'],
+  ck:['Check','확인','確認','检查','檢查','Vérifier','Prüfen','Проверить','Текшерүү','Periksa'],
+  ok:['✓ Correct','✓ 맞았습니다','✓ 正解','✓ 正确','✓ 正確','✓ Correct','✓ Richtig','✓ Верно','✓ Туура','✓ Benar'],
+  no:['✗ Answer: {0}','✗ 정답: {0}','✗ 正解：{0}','✗ 答案：{0}','✗ 答案：{0}','✗ Réponse : {0}','✗ Lösung: {0}','✗ Ответ: {0}','✗ Жообу: {0}','✗ Jawaban: {0}'],
+  add:['＋ Add to cards','＋ 카드에 추가','＋ カードに追加','＋ 加入卡片','＋ 加入卡片','＋ Ajouter aux cartes','＋ Zu den Karten','＋ В карточки','＋ Карталарга кошуу','＋ Tambah ke kartu'],
+  added:['✓ In your cards','✓ 카드에 있음','✓ カードにあります','✓ 已在卡片中','✓ 已在卡片中','✓ Dans vos cartes','✓ In Ihren Karten','✓ В карточках','✓ Карталарда бар','✓ Ada di kartu'],
+  pat:['Pattern','패턴','文型','句型','句型','Structure','Satzmuster','Модель','Үлгү','Pola'],
+  key:['Key word: {0}','핵심 낱말: {0}','キーワード：{0}','关键词：{0}','關鍵詞：{0}','Mot clé : {0}','Schlüsselwort: {0}','Ключевое слово: {0}','Негизги сөз: {0}','Kata kunci: {0}'],
+  czNone:['No sentences yet. Look up a word or short phrase and press "Add to cards" on an example.','아직 문장이 없습니다. 낱말이나 짧은 문장을 번역한 뒤 예문의 "카드에 추가"를 누르세요.','まだ文がありません。単語や短い文を翻訳し、例文の「カードに追加」を押してください。','还没有句子。翻译单词或短句后，点击例句的“加入卡片”。','還沒有句子。翻譯單詞或短句後，點擊例句的「加入卡片」。','Pas encore de phrases. Traduisez un mot ou une courte phrase, puis appuyez sur « Ajouter aux cartes ».','Noch keine Sätze. Übersetzen Sie ein Wort oder einen kurzen Satz und drücken Sie beim Beispiel „Zu den Karten“.','Пока нет предложений. Переведите слово или короткую фразу и нажмите «В карточки» у примера.','Азырынча сүйлөм жок. Сөз же кыска сүйлөм которуп, мисалдагы «Карталарга кошуу» баскычын басыңыз.','Belum ada kalimat. Terjemahkan kata atau kalimat pendek, lalu tekan "Tambah ke kartu" pada contoh.'],
+  prac:['Practice','연습하기','練習','练习','練習','S’exercer','Üben','Упражняться','Машыгуу','Berlatih'],
+};
+const EX_UI = ['en', 'ko', 'ja', 'zh', 'zh-TW', 'fr', 'de', 'ru', 'ky', 'id'];
+const X_ = (k, ...a) => { const v = EX_S[k] || [k], i = EX_UI.indexOf(typeof UI === 'string' ? UI : 'en'); return (v[i] || v[0]).replace(/\{(\d)\}/g, (_, n) => a[n] ?? ''); };
+const EX_CSS = `.exi{padding:9px 0;border-bottom:1px solid var(--line)}.exi:last-of-type{border-bottom:0}
+.exs{font-size:1.06em;line-height:1.5;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}.exs mark{background:var(--soft);color:var(--accent);font-weight:600;border-radius:4px;padding:0 2px}
+.exs:lang(he),.exs:lang(grc){font-family:"SBL Hebrew","Ezra SIL","Ezra SIL SR","Times New Roman",serif;font-size:1.3em}
+.exm{color:var(--sub);font-size:.95em;margin-top:1px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.exa{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:4px;font-size:.78rem;color:var(--sub)}.exa button{font-size:.78rem;padding:1px 8px;border-radius:999px}.exa button:disabled{opacity:.6;cursor:default}.exa a{color:var(--sub);text-decoration:none}.exa a:hover{color:var(--accent)}
+.exs input{font:inherit;color:var(--ink);background:var(--bg);border:0;border-bottom:2px solid var(--accent);border-radius:0;padding:0 3px;outline:none;text-align:center;max-width:100%}
+.exr.ok{color:#2f7d5b;font-weight:600}.exr.no{color:#c0392b;font-weight:600}
+.expat{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;padding:6px 10px;margin:2px 0 6px;background:var(--soft);border-radius:9px;font-size:.9em}.expat b{color:var(--accent)}.expat button{font-size:.78rem;padding:1px 8px;border-radius:999px}
+.exnote{color:var(--sub);font-size:.85em;margin:4px 0}`;
+{ const st = document.createElement('style'); st.textContent = EX_CSS; document.head.appendChild(st); }
+const EX_ISO = {af:'afr',ar:'ara',az:'aze',ba:'bak',be:'bel',bg:'bul',bn:'ben',bs:'bos',ca:'cat',cs:'ces',cv:'chv',cy:'cym',da:'dan',de:'deu',el:'ell',en:'eng',eo:'epo',es:'spa',et:'est',eu:'eus',fa:'pes',fi:'fin',fr:'fra',ga:'gle',gl:'glg',he:'heb',iw:'heb',hi:'hin',hr:'hrv',hu:'hun',hy:'hye',id:'ind',is:'isl',it:'ita',ja:'jpn',ka:'kat',kk:'kaz',ko:'kor',ku:'kmr',ky:'kir',la:'lat',lt:'lit',lv:'lvs',mk:'mkd',mn:'khk',mr:'mar',ms:'zsm',nl:'nld',no:'nob',pl:'pol',pt:'por',ro:'ron',ru:'rus',sk:'slk',sl:'slv',sq:'sqi',sr:'srp',sv:'swe',sw:'swh',ta:'tam',te:'tel',tg:'tgk',th:'tha',tk:'tuk',tl:'tgl',tr:'tur',tt:'tat',ug:'uig',uk:'ukr',ur:'urd',uz:'uzb',vi:'vie',yi:'yid',zh:'cmn'};
+const exB = c => { c = String(c || '').toLowerCase(); return c === 'iw' ? 'he' : c === 'jw' ? 'jv' : c.split('-')[0]; };
+const EX_NOSP = new Set(['ja', 'zh', 'th', 'lo', 'my', 'km']); // 띄어쓰기로 낱말을 나누지 않는 언어
+const EX_SUFF = new Set(['ky', 'kk', 'uz', 'tt', 'ba', 'tk', 'az', 'mn', 'ug', 'cv', 'tg']); // 검색 서버가 어미를 떼지 못하는 언어 → 앞부분이 같은 낱말도 찾는다
+const exLow = s => s.normalize('NFC').toLowerCase().replace(/[’ʼ]/g, "'");
+const exToks = s => s.match(/[\p{L}\p{M}\p{N}]+(?:['’ʼ][\p{L}\p{M}]+)*/gu) || [];
+const exClean = (s, lang) => { s = s.normalize('NFC'); if (exB(lang) === 'he') s = s.replace(/[\u0591-\u05AF\u05B0-\u05BD\u05BF-\u05C7]/g, ''); return exToks(s.replace(/[_]/g, ' ')).join(EX_NOSP.has(exB(lang)) ? '' : ' '); };
+// 예문을 붙일 만한 길이(낱말 ~ 짧은 문장)인가
+const exFits = (text, lang) => { const t = String(text || '').trim(); if (!t || /\n\s*\S/.test(t)) return false; const q = exClean(t, lang); return !!q && /\p{L}/u.test(q) && (EX_NOSP.has(exB(lang)) ? [...q].length <= 30 : exToks(q).length <= 12 && t.length <= 110); };
+// 문장 안에서 고른 표현이 쓰인 자리 [처음, 끝, 정확도(1=그대로)] — 표시와 빈칸 연습에 쓴다
+function exHit(x, q, lang) {
+  const lx = exLow(x), lq = exLow(q), b = exB(lang); if (!lq || lx.length !== x.length) return null;
+  const isW = c => !!c && /[\p{L}\p{M}\p{N}]/u.test(c);
+  if (EX_NOSP.has(b) || b === 'ko') {
+    const i = lx.indexOf(lq); if (i >= 0) return [i, i + lq.length, 1];
+    if (EX_NOSP.has(b)) { const c = [...lq]; for (let n = c.length - 1; n >= Math.max(1, Math.ceil(c.length * 0.5)); n--) for (let s = 0; s + n <= c.length; s++) { const p = c.slice(s, s + n).join(''), k = lx.indexOf(p); if (k >= 0 && (n > 1 || /[\u3400-\u9fff]/.test(p))) return [k, k + p.length, n / c.length]; } return null; }
+  }
+  for (let i = lx.indexOf(lq); i >= 0; i = lx.indexOf(lq, i + 1)) if (!isW(lx[i - 1]) && !isW(lx[i + lq.length])) return [i, i + lq.length, 1];
+  const T = [...x.matchAll(/[\p{L}\p{M}\p{N}]+(?:['’ʼ][\p{L}\p{M}]+)*/gu)].map(m => ({w: exLow(m[0]), s: m.index, e: m.index + m[0].length})), Q = exToks(lq);
+  if (Q.length === 1) { // 활용·곡용한 꼴: 앞부분이 같고 끝만 다른 낱말
+    const w = b === 'ko' && Q[0].length > 1 ? Q[0].replace(/다$/, '') : Q[0]; let best = null;
+    for (const t of T) { let n = 0; while (n < w.length && t.w[n] === w[n]) n++;
+      const need = b === 'ko' ? w.length : w.length <= 3 ? w.length : Math.max(3, Math.ceil(w.length * 0.65));
+      if (n >= need && t.w.length - n <= (w.length <= 3 && b !== 'ko' ? 2 : 5) && (!best || n > best.n)) best = {n, t}; }
+    return best ? [best.t.s, best.t.e, 0.5 + 0.4 * best.n / Math.max(w.length, best.t.w.length)] : null;
+  }
+  let best = null; // 여러 낱말: 가장 길게 이어서 겹치는 부분
+  for (let i = 0; i < T.length; i++) for (let j = 0; j < Q.length; j++) { let n = 0; while (T[i + n] && Q[j + n] && T[i + n].w === Q[j + n]) n++; if (n && (!best || n > best.n)) best = {n, s: T[i].s, e: T[i + n - 1].e}; }
+  return best && best.n >= Math.max(2, Math.ceil(Q.length * 0.4)) ? [best.s, best.e, best.n / Q.length] : null;
+}
+const EX_BAD = /\b(sex\w*|porn\w*|fuck\w*|shit\w*|bitch\w*|rape[ds]?|nazi\w*|suicid\w*|kill(s|ed|ing)?|murder\w*|penis|vagina|whore\w*)\b|강간|자살|살인|섹스|изнасил|убий|самоубий/i; // 학습 예문으로 알맞지 않은 문장은 뺀다
+// 후보 가운데 알맞은 두 문장: 표현이 그대로 쓰이고, 길이가 적당하고, 서로 다른 것
+function exPick(cands, q, lang, n = 2, not = []) {
+  const len = x => EX_NOSP.has(exB(lang)) ? [...x].length / 2 : exToks(x).length, lq = exLow(q);
+  const sc = cands.map((c, i) => { const h = exHit(c.x, q, lang); if (!h || EX_BAD.test(c.x) || EX_BAD.test(c.m || '')) return null; const L0 = len(c.x);
+    return {...c, h, s: h[2] * 6 + (L0 >= 5 && L0 <= 11 ? 3 : L0 >= 4 && L0 <= 15 ? 1.5 : 0) + (c.m ? 1 : 0) - (/\b(Tom|Mary|Ziri|Yanni|Sami|Layla|Skura)\b|Том|Мэри|톰|메리|トム|汤姆|湯姆/.test(c.x) ? 1.5 : 0) - (exLow(c.x).replace(/[^\p{L}\p{N} ]/gu, '') === lq ? 9 : 0) - i * 0.03}; }).filter(Boolean).sort((a, b) => b.s - a.s);
+  const out = [], near = (a, b) => { const A = new Set(exToks(exLow(a))), B = exToks(exLow(b)); return B.filter(w => A.has(w)).length / Math.max(A.size, B.length) > 0.6; };
+  for (const c of sc) { if (c.s < 0 || out.concat(not).some(o => near(o.x, c.x))) continue; out.push(c); if (out.length >= n) break; }
+  return out;
+}
+/* 이 서버는 한 사람에게 3초에 한 번쯤만 곧바로 답한다(더 자주 물으면 줄을 세운다) → 한 번에 하나씩 묻고, 다른 글로 넘어갔으면 보내지 않는다 */
+let exLine = Promise.resolve(), exNow = 0;
+function exAsk(url, n) {
+  const p = exLine.then(() => { if (n !== exNow) throw new Error('stale'); return fetchJson(url, {}, 9000); });
+  exLine = p.catch(() => {}); return p;
+}
+async function exTato(q, lang, known, direct, seq) {
+  const b = exB(lang), kb = exB(known), n = exToks(q).length, nosp = EX_NOSP.has(b), wl = nosp ? [...q].length : n;
+  const Q = wl === 1 || (nosp && wl <= 4) ? (EX_SUFF.has(b) && q.length >= 3 ? `${q} | ${q}*` : q) : wl === 2 && !nosp ? `"${q}"` : `"${q}" | "${q}"/${Math.max(2, Math.ceil(wl * 0.6))}`;
+  const p = new URLSearchParams({lang: EX_ISO[b], q: Q, sort: 'relevance', limit: 30, word_count: nosp ? '5-30' : `${b === 'ko' ? 2 : 3}-${Math.max(14, n + 6)}`});
+  if (direct) { p.set('trans:lang', EX_ISO[kb]); p.set('trans:is_direct', 'yes'); } else p.set('showtrans:lang', EX_ISO[kb] || 'eng');
+  const j = await exAsk('https://api.tatoeba.org/unstable/sentences?' + p, seq), hant = /^zh-(tw|hk)/i.test(known);
+  return (j.data || []).filter(s => s.text && !s.is_unapproved).map(s => { // 직접 옮긴 번역만 믿는다(번역의 번역은 뜻이 벗어나는 일이 있다)
+    const t = (s.translations || []).flat().find(y => y && y.is_direct && !y.is_unapproved && y.lang === EX_ISO[kb] && (kb !== 'zh' || !y.script || (y.script === 'Hant') === hant));
+    return {x: s.text, m: t ? t.text : '', src: 'tato', id: s.id, by: s.owner || ''}; });
+}
+async function exGoogle(q, lang) { // Google 사전 예문(영어·프랑스어·독일어 등 몇 언어에만 있음)
+  const j = await fetchJson(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${exB(lang)}&tl=en&dt=t&dt=ex&q=${encodeURIComponent(q)}`, {}, 5000);
+  return (j?.[13]?.[0] || []).map(e => ({x: new DOMParser().parseFromString(String(e?.[0] || ''), 'text/html').body.textContent.trim(), m: '', src: 'google'})).filter(e => e.x);
+}
+// 성경 원어 낱말: 앱에 든 본문에서 같은 기본형이 쓰인 짧은 절 두 개(인터넷 없이)
+async function exBible(text, lang) {
+  const k = /[א-ת]/.test(text) ? 'he' : 'grc', ws = text.replace(/\{[פס]\}/g, ' ').split(/[\s\u05BE]+/).filter(w => k === 'he' ? /[א-ת]/.test(w) : /[\u0370-\u03FF\u1F00-\u1FFF]/.test(w));
+  if (!ws.length) return null;
+  const old = k === 'he' ? /[\u0591-\u05C7]/.test(text) : isPolytonic(text); if (!old && ws.length > 1) return null; // 현대 히브리어·그리스어 문장은 일반 예문으로
+  const [B, W] = await Promise.all([loadBible(k), loadWeb(k)]), X = bibleText(B); if (!X) return null;
+  const plain = k === 'he' ? w => heCons(heKey(w)) : w => grPlain(grKey(w)); // 꼴 자료: he 나눔|번호|분석|횟수, grc 기본형|품사|분석|횟수
+  // 꼴마다 분석 목록 [{기본형, 아람어인가, 횟수}] — 히브리어 번호 앞의 접두사 표지(c/ b/ d/ …)는 뗀다
+  const ansOf = key => (B.forms.get(key) || '').split(';').map(a => { const c = a.split('|'); return k === 'he' ? {l: (c[1] || '').split('/').pop(), ar: (c[2] || '')[0] === 'A', n: +c[3] || 1} : {l: c[0], ar: false, n: +c[3] || 1}; });
+  const cand = ws.map(w => { const key = k === 'he' ? heKey(w) : grKey(w), ks = B.forms.has(key) ? [key] : B.alt.get(plain(w)) || []; if (!ks.length) return null;
+    const top = ks.flatMap(ansOf).filter(x => x.l && (k === 'grc' || /^\d/.test(x.l))).sort((x, y) => y.n * (y.ar ? 0.1 : 1) - x.n * (x.ar ? 0.1 : 1))[0]; if (!top) return null; // 가장 흔한 뜻(히브리어 우선)
+    const id = X.pid.get(plain(w)); return {w, ks, top, cnt: id === undefined ? 0 : X.cnt[id]}; }).filter(Boolean);
+  if (!cand.length) return null;
+  const pool = cand.filter(c => c.cnt >= 2 && heCons(c.w).length + grPlain(c.w).length > 2), t = ws.length === 1 ? cand[0] : (pool.length ? pool : cand).sort((a, b) => a.cnt - b.cnt)[0]; // 여러 낱말이면 드물게 쓰인(=뜻이 있는) 낱말로
+  const own = ws.length > 2 ? findPassage(B, ws) : null;
+  // 본문의 각 자리에는 학자들이 붙인 분석 번호가 있다 → 철자만 같은 다른 낱말(예: בָּרָא 창조하다 / 아람어 들판)은 섞지 않는다
+  const same = new Set(t.ks), ok = B.keys.map(key => ansOf(key).map(x => x.l === t.top.l && x.ar === t.top.ar ? (same.has(key) ? 2 : 1) : 0)).map(x => x.some(Boolean) ? x : null);
+  const got = [];
+  for (let i = 0; i < X.form.length; i++) { const o = ok[X.form[i]]?.[X.an[i]]; if (!o) continue; const v = verseAt(X, i), a = X.vStart[v], e = v + 1 < X.vStart.length ? X.vStart[v + 1] : X.form.length, n = e - a;
+    if (n < 4 || n > 16 || (own && v >= own.from && v <= own.to)) continue; const web = W.get(X.vRef[v]); if (!web?.t) continue;
+    if (got.length && got[got.length - 1].v === v) continue; got.push({v, a, e, i, s: o * 4 - Math.abs(n - 8) * 0.4}); }
+  got.sort((p, q) => q.s - p.s || p.v - q.v);
+  const out = [], bookOf = v => X.vRef[v].split('.')[0];
+  for (const g of got) { if (out.some(o => bookOf(o.v) === bookOf(g.v)) && got.some(z => bookOf(z.v) !== bookOf(g.v))) continue; out.push(g); if (out.length >= 2) break; }
+  return {key: ws.length > 1 ? t.w : '', items: out.map(g => { let x = '', h = null; for (let i = g.a; i < g.e; i++) { if (x) x += ' '; const s = x.length; x += B.keys[X.form[i]]; if (i === g.i) h = [s, x.length, 1]; }
+    return {x, h, m: '', en: W.get(X.vRef[g.v]).t, src: 'bible', ref: refLabel(X, g.v, g.v), lang: k}; })};
+}
+/* 패턴: 고른 문장에 들어 있는 문형(높은 수준부터 두 개) */
+const exPats = (text, lang) => { const l = PATTERNS[exB(lang)] || [], nosp = EX_NOSP.has(exB(lang)); if (!nosp && exToks(text).length < 2) return [];
+  return l.map((p, i) => ({p, i})).filter(o => o.p.re && o.p.re.test(text)).sort((a, b) => b.p.lv.localeCompare(a.p.lv)).slice(0, 2); };
+const exForm = f => UI === 'ko' ? f : PFORM.reduce((x, [a, b]) => x.split(a).join(b), f);
+const exPatItem = (e, known) => ({x: e[0], m: known === 'ko' ? e[1] : known === 'en' ? e[2] || '' : '', src: 'core'});
+/* 찾은 예문은 이 기기에 남겨 두어(최근 400개) 다음에는 곧바로 나온다 */
+const EXC = { m: null, t: 0,
+  load() { if (!this.m) { try { this.m = new Map(JSON.parse(localStorage.getItem('ex1') || '[]')); } catch { this.m = new Map(); } } return this.m; },
+  put(k, v) { const m = this.load(); m.delete(k); m.set(k, v); while (m.size > 400) m.delete(m.keys().next().value); clearTimeout(this.t); this.t = setTimeout(() => { try { localStorage.setItem('ex1', JSON.stringify([...m])); } catch { m.clear(); } }, 800); } };
+const EXP = new Map(); // 진행 중인 조회
+// 예문 찾기 → {items, key}; onPart: 먼저 찾은 것부터 알린다. exTr(문장, 언어, 뜻 언어)는 화면마다 정해 둔 번역 함수
+function exFind(text, lang, known, onPart = () => {}) {
+  const q = exClean(text, lang), kb = /^zh-(tw|hk)/i.test(known) ? 'zh-TW' : exB(known), ck = exB(lang) + '|' + kb + '|' + (/[\u0591-\u05C7\u1F00-\u1FFF]/.test(text) ? text.trim() : exLow(q));
+  const hit = EXC.load().get(ck); if (hit) return hit; // 곧바로(동기)
+  if (EXP.has(ck)) return EXP.get(ck);
+  const seq = ++exNow;
+  const p = (async () => {
+    const b = exB(lang); let items = [], key = '', fail = 0;
+    const fill = async () => { await Promise.all(items.map(async it => { if (it.m) return; if (it.en && kb === 'en') { it.m = it.en; it.hum = 1; return; }
+      try { it.m = await exTr(it.en ? webForTr(it.en) : it.x, it.en ? 'en' : lang, known); it.mt = 1; } catch { fail = 1; } })); };
+    if ((b === 'he' || b === 'el' || b === 'grc') && /[א-ת\u0370-\u03FF\u1F00-\u1FFF]/.test(text)) { try { const r = await exBible(text, lang); if (r && r.items.length) { items = r.items; key = r.key; await fill(); } } catch {} }
+    if (items.length < 2 && !items.some(i => i.src === 'bible')) {
+      // 내장 패턴 예문에 이 낱말이 그대로 있으면(인터넷 없이)
+      const L0 = PATTERNS[b] || [], core = L0.flatMap(p => p.ex.map(e => exPatItem(e, kb))).filter(e => { const h = exHit(e.x, q, lang); return h && h[2] === 1; });
+      items = exPick(core, q, lang); if (items.length && items.length < 2) { await fill(); onPart({items, key}); }
+      const more = async f => { if (items.length >= 2) return; try { items = items.concat(exPick(await f(), q, lang, 2 - items.length, items)); } catch { fail = 1; } };
+      if (EX_ISO[b]) {
+        const nw = exToks(q).length, big = !EX_SUFF.has(b) && !!EX_ISO[kb] && (EX_NOSP.has(b) ? [...q].length <= 4 : nw <= 2);
+        if (big) { await more(() => exTato(q, lang, known, true, seq)); if (items.length === 1) { await fill(); onPart({items, key}); } } // 낱말: 사람이 직접 옮긴 뜻이 있는 문장부터
+        if (big && nw === 1 && /^(en|fr|de)$/.test(b)) { const f0 = fail; await more(() => exGoogle(q, lang)); if (items.length >= 2) fail = f0; } // 모자라면 빠른 사전 예문으로
+        await more(() => exTato(q, lang, known, false, seq));
+      }
+      if (items.length < 2) for (const o of exPats(text, lang)) for (const e of o.p.ex) if (items.length < 2 && exLow(e[0]) !== exLow(text.trim()) && !items.some(i => i.x === e[0])) items.push({...exPatItem(e, kb), pat: 1, h: null});
+      await fill();
+    }
+    items = items.filter(i => i.m).map(i => ({x: i.x, m: i.m, h: i.h ? [i.h[0], i.h[1]] : null, src: i.src, id: i.id, by: i.by, ref: i.ref, lang: i.lang, mt: i.mt, hum: i.hum || (!i.mt ? 1 : 0)}));
+    const r = {items, key}; if (items.length >= 2 || (items.length && !fail)) EXC.put(ck, r); else if (!items.length && fail) r.off = 1;
+    return r;
+  })();
+  EXP.set(ck, p); p.finally(() => EXP.delete(ck)).catch(() => {});
+  return p;
+}
+const EXV = new WeakMap(); // 칸 → 지금 보여 주는 예문
+function exDraw(el, r, lang, text, loading) {
+  EXV.set(el, {r, lang});
+  const pats = exPats(text, lang), pl = el.dataset.prac ? 1 : 0;
+  el.innerHTML = pats.map(o => `<div class="expat">🧩 ${esc(X_('pat'))} <b>${esc(exForm(o.p.f))}</b> <span>${esc(UI === 'ko' ? o.p.ko : o.p.en)}</span>${pl ? `<button data-ex="pat" data-l="${esc(exB(lang))}" data-pi="${o.i}">${esc(X_('prac'))}</button>` : ''}</div>`).join('') +
+    (r.key ? `<p class="exnote">${esc(X_('key', r.key))}</p>` : '') +
+    r.items.map((it, i) => { const l = it.lang || exB(lang), rtl = /[\u0590-\u06FF]/.test(it.x);
+      return `<div class="exi" data-i="${i}"><div class="exs" lang="${esc(l)}" dir="${rtl ? 'rtl' : 'ltr'}">${it.h ? esc(it.x.slice(0, it.h[0])) + '<mark>' + esc(it.x.slice(it.h[0], it.h[1])) + '</mark>' + esc(it.x.slice(it.h[1])) : esc(it.x)}</div><div class="exm" dir="auto">${esc(it.m)}</div>
+      <div class="exa"><button data-ex="say">🔊</button>${it.h ? `<button data-ex="cloze">✎ ${esc(X_('cloze'))}</button>` : ''}<button data-ex="add"${exHas(it.x) ? ' disabled' : ''}>${esc(X_(exHas(it.x) ? 'added' : 'add'))}</button><span class="exr"></span>
+      <span>${it.src === 'tato' ? `<a href="https://tatoeba.org/sentences/show/${+it.id}" target="_blank" rel="noopener">Tatoeba #${+it.id}${it.by ? ' · ' + esc(it.by) : ''} · CC BY ↗</a>` : it.src === 'bible' ? esc(it.ref + ' · WEB') : it.src === 'google' ? 'Google' : esc(X_('core'))} · ${esc(X_(it.mt ? 'mt' : 'hum'))}</span></div></div>`; }).join('') +
+    (r.items.some(i => i.src === 'bible') ? `<p class="exnote">${esc(X_('bnote'))}</p>` : '') +
+    (loading ? `<p class="exnote"><span class="spin"></span>${esc(X_('load'))}</p>` : !r.items.length ? `<p class="exnote">${esc(X_(r.off ? 'off' : 'none'))}</p>` : '');
+}
+// 칸(el)에 예문을 채운다. live(): 아직 이 글을 보고 있는지. 이미 찾아 둔 것은 기다림 없이 그린다
+function exShow(el, text, lang, known, live, after = () => {}) {
+  const r = exFind(text, lang, known, part => { if (live()) { exDraw(el, part, lang, text, true); after(); } });
+  if (!(r instanceof Promise)) { exDraw(el, r, lang, text); after(); return Promise.resolve(); }
+  exDraw(el, {items: [], key: ''}, lang, text, true); after();
+  return r.then(x => { if (live()) { exDraw(el, x, lang, text); after(); } }, () => { if (live()) { exDraw(el, {items: [], key: '', off: 1}, lang, text); after(); } });
+}
+// 빈칸으로 가릴 자리: 한두 낱말이면 그대로, 긴 표현이면 그 안의 가장 긴(=뜻이 있는) 낱말 하나
+function exCz(it, lang) {
+  if (!it.h) return null; const [a, e] = it.h; if (EX_NOSP.has(exB(lang))) return [a, e];
+  const T = [...it.x.slice(a, e).matchAll(/[\p{L}\p{M}\p{N}]+(?:['’ʼ][\p{L}\p{M}]+)*/gu)]; if (T.length <= 2) return [a, e];
+  const t = T.reduce((p, q) => q[0].length > p[0].length ? q : p); return [a + t.index, a + t.index + t[0].length];
+}
+const exPlain = s => exLow(s).normalize('NFD').replace(/[\u0591-\u05C7\u0300-\u036f]/g, '').normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]/gu, '');
+function exClick(e, H) { // H: {say(글, 언어, 단추), add(예문, 언어), pat(언어, 번호)}
+  const b = e.target.closest('[data-ex]'); if (!b) return false;
+  if (b.dataset.ex === 'pat') { H.pat?.(b.dataset.l, +b.dataset.pi); return true; }
+  const box = b.closest('.exi'), v = EXV.get(b.closest('[data-exbox]')), it = v?.r.items[+box.dataset.i]; if (!it) return true;
+  const l = it.lang || exB(v.lang), s = box.querySelector('.exs'), res = box.querySelector('.exr');
+  if (b.dataset.ex === 'say') H.say(it.x, l === 'grc' ? 'el' : l, b);
+  else if (b.dataset.ex === 'add') { H.add(it, l); b.disabled = true; b.textContent = X_('added'); }
+  else if (b.dataset.ex === 'cloze') {
+    const [c0, c1] = exCz(it, l), ans = it.x.slice(c0, c1), full = esc(it.x.slice(0, it.h[0])) + '<mark>' + esc(it.x.slice(it.h[0], it.h[1])) + '</mark>' + esc(it.x.slice(it.h[1]));
+    const check = () => { const i = s.querySelector('input'); if (!i || !i.value.trim()) { i?.focus(); return; } const ok = exPlain(i.value) === exPlain(ans);
+      s.innerHTML = full; res.className = 'exr ' + (ok ? 'ok' : 'no'); res.textContent = ok ? X_('ok') : X_('no', ans); b.textContent = '✎ ' + X_('cloze'); H.after?.(); };
+    if (s.querySelector('input')) { check(); return true; }
+    res.textContent = ''; const i = document.createElement('input'); i.type = 'text'; i.lang = l; i.autocomplete = 'off'; i.autocapitalize = 'off'; i.spellcheck = false; i.style.width = Math.max(3, [...ans].length + 2) + 'ch';
+    i.addEventListener('keydown', k => { k.stopPropagation(); if (k.key === 'Enter' && !k.isComposing && k.keyCode !== 229) { k.preventDefault(); check(); } });
+    s.replaceChildren(it.x.slice(0, c0), i, it.x.slice(c1)); b.textContent = X_('ck'); i.focus(); H.after?.();
+  }
+  return true;
+}
+/*}EXCORE*/
 // 활용표 태그 이름
 const GTAG = {
 ko: {nom:'주격',gen:'생격(속격)',dat:'여격',acc:'대격',ins:'조격',pre:'전치격',loc:'처격',abl:'탈격',par:'분격',voc:'호격',s:'단수',p:'복수',m:'남성',f:'여성',n:'중성',an:'활동체',in:'불활동체','1':'1인칭','2':'2인칭','3':'3인칭',pres:'현재',past:'과거',fut:'미래',ind:'직설법',imp:'명령법',act:'능동',pass:'수동',part:'분사',adv:'부동사',inf:'부정사',short:'단어미형',spos:'소유',inform:'비격식',formal:'격식','1s':'1인칭 단수','2s':'2인칭 단수','3s':'3인칭 단수','1p':'1인칭 복수','2p':'2인칭 복수','3p':'3인칭 복수',pfv:'완료체',impfv:'불완료체'},
@@ -4236,7 +4573,7 @@ ru: {nom:'именительный',gen:'родительный',dat:'дател
 };
 const tagLabel = tag => { const G = GTAG[UI] || GTAG.en; return tag.split('|').map(x => x.split('//').map(y => G[y] || y).join('/')).join(' · '); };
 const INFL_STARTER = {ru: ['книга','стол','окно','друг','день','читать','говорить','идти','жить','новый','хороший','большой'], ky: ['китеп','үй','суу','адам','бала','шаар','мектеп','дос','күн','жол']};
-const STUDY_LANGS = ['en', 'ru', 'ky'];
+const STUDY_LANGS = Object.keys(PATTERNS);
 
 let ST = {lang: 'en', known: 'ko', scope: 'hist', dir: 'a', tab: 'cards', plv: 'auto'}; // scope: hist=입력한 문장 전체, all=저장한 것, star, f:폴더
 let sess = null, patView = null, inflQ = null, inflScore = [0, 0], busyMsg = '';
@@ -4267,8 +4604,8 @@ function onSaved(h) { // 별표·폴더로 저장되는 순간
   if (navigator.onLine) fillTr([h], [ST.lang, ST.known]).then(() => { if (!$('studyCard').hidden) renderStudy(); });
 }
 /* 간격 반복 (SM-2를 단순화): 다시=곧바로, 어려움=간격 조금, 알맞음=간격×난이도, 쉬움=더 길게 */
-function grade(h, g) {
-  const s = (h.srs = h.srs || {})[ST.lang] || {ivl: 0, ease: 2.5, n: 0}, DAY = 864e5;
+function grade(h, g, key = ST.lang) {
+  const s = (h.srs = h.srs || {})[key] || {ivl: 0, ease: 2.5, n: 0}, DAY = 864e5;
   if (g === 0) { s.ivl = 0; s.ease = Math.max(1.3, s.ease - 0.2); s.n = 0; s.due = Date.now() + 6e4; }
   else {
     if (g === 1) { s.ivl = Math.max(1, s.ivl * 1.2); s.ease = Math.max(1.3, s.ease - 0.15); }
@@ -4276,7 +4613,7 @@ function grade(h, g) {
     else { s.ivl = s.n === 0 ? 3 : Math.max(4, s.ivl * s.ease * 1.3); s.ease += 0.15; }
     s.n++; s.due = Date.now() + s.ivl * DAY;
   }
-  h.srs[ST.lang] = s; saveHist();
+  h.srs[key] = s; saveHist();
 }
 const dueNow = () => deck().filter(h => ready(h) && !(h.srs && h.srs[ST.lang] && h.srs[ST.lang].due > Date.now()));
 function startSession(all) {
@@ -4334,10 +4671,7 @@ async function loadPatTr() {
   if (v) { patTr[k + ST.lang] = v; if (!$('studyCard').hidden && ST.tab === 'pat') renderStudy(); }
 }
 // 패턴 틀에 쓴 한국어 문법 용어를 뜻 언어가 한국어가 아닐 때는 국제적으로 통하는 약어로 바꾼다
-const PFORM = [['불완료체 부정사', 'imperfective INF'], ['불완료체', 'imperfective'], ['완료체', 'perfective'], ['소유 어미', 'POSS'], ['인칭 어미', 'PERS'], ['동사 현재 인칭 변화', 'present tense'], ['상태 부사', 'state adverb'],
-  ['부동사 연결', 'converb'], ['부동사', 'adverbial participle'], ['관계절', 'relative clause'], ['전치격', 'PREP'], ['생격', 'GEN'], ['주격', 'NOM'], ['여격', 'DAT'], ['대격', 'ACC'], ['탈격', 'ABL'], ['조격', 'INS'], ['처격', 'LOC'],
-  ['부정사', 'INF'], ['현재·미래', 'present-future'], ['현재', 'present'], ['과거', 'past'], ['조건', 'conditional'], ['동사', 'verb'], ['수 +', 'NUM +']];
-const patForm = f => ST.known === 'ko' ? f : PFORM.reduce((x, [a, b]) => x.split(a).join(b), f);
+const patForm = f => ST.known === 'ko' || UI === 'ko' ? f : PFORM.reduce((x, [a, b]) => x.split(a).join(b), f);
 function patMeaning(pi, ei) { // ei < 0: 패턴 설명, 아니면 예문 뜻
   const list = PATTERNS[ST.lang], p = list[pi], k = ST.known;
   if (k === 'ko') return ei < 0 ? p.ko : p.ex[ei][1];
@@ -4396,7 +4730,7 @@ function patRowHtml(p, i) {
 }
 function studyPatHtml() {
   const list = PATTERNS[ST.lang];
-  if (!list) return `<p class="note">${esc(L('patNone'))}</p>`;
+  if (!list) return `<p class="note">${esc(L('patNone').match(/^[^.。]*[.。]?/)[0])}</p><p class="note">${esc(STUDY_LANGS.map(langKo).join(' · '))}</p>`;
   loadPatTr();
   if (patView && patView.lang === ST.lang && patView.drill) { // ── 연습 화면
     const p = list[patView.i], q = patView.drill, back = `<button data-st="patlist">${esc(L('patList'))}</button>`;
@@ -4493,6 +4827,22 @@ function studyInflHtml() {
     </div>${getBtn}`;
 }
 
+/* 빈칸 연습: 예문 칸에서 카드로 담은 문장의 배운 낱말을 직접 써 넣는다(맞고 틀림에 따라 간격 반복) */
+let czQ = null, czMore = []; // czMore: "모두 다시"를 눌렀을 때 이어서 낼 문장
+function studyClozeHtml() {
+  if (sameL(ST.lang, ST.known)) return `<p class="note">${esc(L('sameLang'))}</p>`;
+  const d = HIST.filter(h => h.cz && h.text.includes(h.cz) && sameL(h.lang, ST.lang)), dueOf = h => h.srs?.[ST.lang + '#cz']?.due || 0, due = d.filter(h => dueOf(h) <= Date.now());
+  if (!d.length) return `<p class="note">${esc(X_('czNone'))}</p>`;
+  if (!czQ || !d.some(h => h.id === czQ.id)) {
+    const id = due.length ? due.sort((a, b) => dueOf(a) - dueOf(b))[0].id : czMore.filter(x => d.some(h => h.id === x))[0]; czMore = czMore.filter(x => x !== id);
+    if (!id) { const next = d.map(dueOf).sort((a, b) => a - b)[0];
+      return `<div class="fc done"><p>${esc(L('doneAll'))}</p><p class="note">${esc(L('nextDue', new Date(next).toLocaleString(UI === 'ky' ? 'ru' : UI === 'zh' ? 'zh-CN' : UI, {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'})))}</p><button data-st="czall">${esc(L('again'))}</button></div>`; }
+    czQ = {id, state: 'ask', given: ''}; }
+  const h = histFind(czQ.id), i = h.text.indexOf(h.cz), a = h.text.slice(0, i), z = h.text.slice(i + h.cz.length), dir = /[\u0590-\u06FF]/.test(h.text) ? 'rtl' : 'ltr', m = textIn(h, ST.known) || Object.values(h.tr || {})[0] || '';
+  return `<p class="count">${esc(L('due', due.length, d.length))}</p><div class="fc"><div class="side" lang="${esc(ST.lang)}" dir="${dir}">${esc(a)}<b>${czQ.state === 'ask' ? '____' : esc(h.cz)}</b>${esc(z)} ${czQ.state === 'ask' ? '' : sayB(h.text, ST.lang)}</div><p class="pform">${esc(m)}</p>
+    ${czQ.state === 'ask' ? `<input id="inflIn" lang="${esc(ST.lang)}" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="grades"><button data-st="czskip">${esc(L('skip'))}</button><button class="primary" data-st="czcheck">${esc(L('check'))}</button></div>`
+      : `<p class="${czQ.state === 'ok' ? 'ok' : 'bad'}">${esc(czQ.state === 'ok' ? L('right') : L('wrong', h.cz))}</p>${czQ.state === 'no' && czQ.given ? `<p class="note"><del>${esc(czQ.given)}</del></p>` : ''}<button class="primary" data-st="cznext">${esc(L('nextQ'))}</button>`}</div>`;
+}
 function renderStudy() {
   const langs = [...new Set([...STUDY_LANGS, ...HIST.flatMap(h => [h.lang, ...Object.keys(h.tr || {})]).filter(Boolean).map(normLang)])];
   if (!langs.includes(ST.lang)) ST.lang = 'en';
@@ -4501,8 +4851,8 @@ function renderStudy() {
     <label>${esc(L('sKnown'))} <select data-set="known">${UI_LANGS.map(([c]) => opt(c, langKo(c), ST.known)).join('')}</select></label>
     ${ST.tab === 'cards' ? `<label>${esc(L('sScope'))} <select data-set="scope">${opt('hist', L('scHist'), ST.scope)}${opt('all', L('scAll'), ST.scope)}${opt('star', L('scStar'), ST.scope)}${FOLDERS.map(f => opt('f:' + f, '📁 ' + f, ST.scope)).join('')}</select></label>
     <label>${esc(L('sDir'))} <select data-set="dir">${opt('a', L('dirA'), ST.dir)}${opt('b', L('dirB'), ST.dir)}</select></label>` : ''}`;
-  $('studyTabs').innerHTML = [['cards', 'tCards'], ['pat', 'tPat'], ['infl', 'tInfl']].map(([k, n]) => `<button data-stab="${k}" class="${k === ST.tab ? 'on' : ''}">${esc(L(n))}</button>`).join('');
-  $('studyBody').innerHTML = ST.tab === 'cards' ? studyCardsHtml() : ST.tab === 'pat' ? studyPatHtml() : studyInflHtml();
+  $('studyTabs').innerHTML = [['cards', 'tCards'], ['pat', 'tPat'], ['cloze', ''], ['infl', 'tInfl']].map(([k, n]) => `<button data-stab="${k}" class="${k === ST.tab ? 'on' : ''}">${esc(n ? L(n) : '✎ ' + X_('cloze'))}</button>`).join('');
+  $('studyBody').innerHTML = ST.tab === 'cards' ? studyCardsHtml() : ST.tab === 'pat' ? studyPatHtml() : ST.tab === 'cloze' ? studyClozeHtml() : studyInflHtml();
   $('studyNote').textContent = L('sNote');
   if (matchMedia('(pointer:fine)').matches) $('inflIn')?.focus();
 }
@@ -4513,9 +4863,9 @@ function initStudy() {
   if (!ST.v) { ST.scope = 'hist'; ST.v = 2; } // 예전 설정(저장한 문장만)을 새 기본값(입력한 문장 전체)으로 한 번 옮긴다
   $('studyBtn').addEventListener('click', () => { $('studyCard').hidden = !$('studyCard').hidden; if (!$('studyCard').hidden) { renderStudy(); $('studyCard').scrollIntoView({behavior: 'smooth', block: 'nearest'}); } });
   $('studyClose').addEventListener('click', () => { stopSpeak(); $('studyCard').hidden = true; });
-  $('studySet').addEventListener('change', e => { const k = e.target.dataset.set; if (!k) return; ST[k] = e.target.value; saveST(); sess = null; if (k === 'lang') { patView = null; inflQ = null; inflScore = [0, 0]; } renderStudy(); });
+  $('studySet').addEventListener('change', e => { const k = e.target.dataset.set; if (!k) return; ST[k] = e.target.value; saveST(); sess = null; czQ = null; if (k === 'lang') { patView = null; inflQ = null; inflScore = [0, 0]; } renderStudy(); });
   $('studyTabs').addEventListener('click', e => { const k = e.target.dataset.stab; if (k) { ST.tab = k; saveST(); renderStudy(); } });
-  $('studyBody').addEventListener('keydown', e => { if (e.target.id === 'inflIn' && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('studyBody').querySelector('[data-st="inflcheck"],[data-st="subcheck"]')?.click(); } });
+  $('studyBody').addEventListener('keydown', e => { if (e.target.id === 'inflIn' && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('studyBody').querySelector('[data-st="inflcheck"],[data-st="subcheck"],[data-st="czcheck"]')?.click(); } });
   $('studyBody').addEventListener('change', e => { if (e.target.dataset.set === 'plv') { ST.plv = e.target.value; saveST(); renderStudy(); } });
   $('studyBody').addEventListener('toggle', e => { const d = e.target; if (d.classList?.contains('pat') && d.open) patView = {lang: ST.lang, i: +d.dataset.pi}; }, true);
   $('studyBody').addEventListener('click', async e => {
@@ -4533,6 +4883,10 @@ function initStudy() {
       await fillTr(deck(), [ST.lang, ST.known], (n, m) => { busyMsg = L('filling', n, m); renderStudy(); });
       busyMsg = ''; sess = null;
     }
+    else if (a === 'czcheck' || a === 'czskip') { const h = histFind(czQ.id), v = $('inflIn')?.value || ''; if (a === 'czcheck' && !v.trim()) return;
+      czQ.given = v.trim(); czQ.state = h && exPlain(v) === exPlain(h.cz) ? 'ok' : 'no'; if (h) grade(h, czQ.state === 'ok' ? 2 : 0, ST.lang + '#cz'); }
+    else if (a === 'cznext') { stopSpeak(); czQ = null; }
+    else if (a === 'czall') { czMore = HIST.filter(h => h.cz && sameL(h.lang, ST.lang)).map(h => h.id); czQ = null; }
     else if (a === 'patlist') patView = patView ? {lang: ST.lang, i: patView.i} : null;
     else if (a === 'patdrill') { const pi = +(b.dataset.pi ?? patView.i); patView = {lang: ST.lang, i: pi, drill: buildDrill(pi)}; }
     else if (a === 'patshow') patView.drill.shown = true;
@@ -4562,8 +4916,10 @@ function initStudy() {
 
 /* ───────── 버전 기록 ─────────
    새 버전을 낼 때 맨 위에 한 항목을 더하고 APP_VERSION을 올린다. 한국어·영어는 직접 쓰고, 다른 화면 언어는 영어를 기계번역해 보여 준다. */
-const APP_VERSION = '5.1';
+const APP_VERSION = '6.0';
 const VERSIONS = [
+  {v:'6.0', d:'2026-12-22', ko:['예문 칸(어원 아래, 작은 번역 창에서는 번역 아래): 낱말이나 짧은 문장을 번역하면 그 표현이 실제로 쓰인 문장을 두 개까지 뜻과 함께 보여 줍니다. 지어낸 예문은 쓰지 않으며, 문장마다 출처(Tatoeba·내장 예문·Google 사전)와 "사람 번역 / 자동 번역"을 밝힙니다.', '성경 히브리어·헬라어 낱말은 앱에 든 본문(WLC·SBLGNT)에서 같은 기본형이 쓰인 절을 World English Bible과 함께 보여 줍니다. 자리마다 붙은 형태 분석으로 가려, 철자만 같은 다른 낱말은 섞이지 않습니다.', '빈칸 연습: 예문의 배운 낱말을 가리고 직접 써 봅니다. "카드에 추가"한 예문은 🎓 학습 › 빈칸 연습에서 간격 반복으로 다시 나옵니다.', '패턴 찾기: 번역한 문장에 들어 있는 문형을 알려 주고 바로 연습할 수 있습니다. 패턴이 3개 언어 62개에서 9개 언어 143개로 늘었습니다(한국어·일본어·중국어·프랑스어·독일어·인도네시아어 추가).', '더 빠르게: 한 번 번역한 글과 예문은 이 기기에 남아(작은 창 400 → 2,500개) 다시 볼 때 기다림이 거의 없습니다. 입력을 멈추거나 드래그를 끝내면 번역을 더 일찍 시작합니다. 처음 보는 글은 번역 서버의 응답 시간만큼 걸립니다.'],
+    en:['Example sentences (below the etymology; below the translation in the small window): translate a word or short sentence and up to two real sentences that use it are shown with their meaning. Sentences are never made up, and each one shows its source (Tatoeba, built-in, Google dictionary) and whether the meaning is a human or automatic translation.', 'For Biblical Hebrew and Greek words, verses that use the same lemma are shown from the text inside the app (WLC, SBLGNT) with the World English Bible. The morphological tag at each position is used, so different words with the same spelling are not mixed.', 'Fill the blank: the word you are learning is hidden and you type it. Examples added to your cards come back with spaced repetition in 🎓 Study › Fill the blank.', 'Pattern finder: sentence patterns found in your sentence are shown and can be practised at once. Patterns grew from 62 in 3 languages to 143 in 9 (Korean, Japanese, Chinese, French, German and Indonesian added).', 'Faster: translations and examples you have already seen stay on this device (small window: 400 → 2,500) and reappear with almost no wait. Translation starts earlier when you pause typing or finish dragging. New text still takes as long as the translation server needs.']},
   {v:'5.1', d:'2026-12-19', ko:['Mac·Windows 앱의 작은 번역 창, 메뉴(메뉴 막대·알림 영역), 설정 창, 처음 안내 창도 화면 언어(영어·한국어·일본어·중국어 간체/번체·프랑스어·독일어·러시아어·키르기스어·인도네시아어)를 따릅니다. 전체 화면에서 바꾸거나 메뉴의 "화면 언어"에서 고르면 모두 함께 바뀝니다. 언어 이름도 화면 언어로 나옵니다.'],
     en:['The small translation window, the menu-bar / tray menu, the settings window and the welcome message of the Mac and Windows apps now follow the interface language (English, Korean, Japanese, Simplified/Traditional Chinese, French, German, Russian, Kyrgyz, Indonesian). Change it in the full window or with "Interface language" in the menu, and everything switches together. Language names are shown in the interface language too.']},
   {v:'5.0', d:'2026-12-19', ko:['성경 구절 일부도 정확히 번역: 신약 헬라어·구약 히브리어 구절의 한 부분만 넣어도(예: ὁ λόγος σὰρξ ἐγένετο, Πάτερ ἡμῶν ὁ ἐν τοῖς οὐρανοῖς…) 어느 구절인지 찾아 World English Bible의 그 부분만 잘라 근거로 번역합니다. 전에는 "그 이유는 육체 때문이었다"처럼 엉뚱하게 나오던 것이 "말씀이 육신이 되셨다"로 바뀝니다. 공인본문(TR) 등 사본 차이로 낱말이 몇 개 달라도 찾습니다. 근거 줄에 "(장절) 일부"로 표시됩니다.', '핵심 문법 칸: 언어 소개 설명을 없애고 위키백과 문법 문서 링크(영어 + 화면 언어)만 제목 줄에 남겨, 낱말별 문법 정보가 바로 나옵니다.', '화면 언어 추가: 일본어, 중국어 간체·번체(따로), 프랑스어, 독일어. 처음 설치하면 화면 언어가 영어로 시작합니다(⚙ 또는 화면 언어 메뉴에서 바꿀 수 있음).'],
@@ -4650,6 +5006,8 @@ const MANUAL = [
    en:["Key grammar and etymology", ["Key grammar: a short overview of the grammar of the input language (word order, cases, tenses and so on).", "Word-by-word notes: the base form, part of speech and meaning of each word in the sentence.", "Etymology: where each word comes from. The source is Wiktionary, and every word gets links to free dictionaries such as BibleHub, Etymonline and DWDS.", "Words that are not in Wiktionary get their part of speech and meanings from Google\'s word dictionary; their etymology is a link away.", "Biblical Hebrew and Greek: morphology for the whole OT (WLC) and NT (SBLGNT) is built in, so each word shows its prefixes, part of speech, stem, tense, person, gender, number, lemma, Strong\'s number, meaning and origin right away. Text without vowel points or accents also works (≈ marks a guess from the spelling).", "When you enter a passage (a few words or more), the app finds it in the OT or NT text, shows the reference (e.g. \"📖 Deuteronomy 6:4\") and the parsing tagged for that verse, word by word, with links to the STEP Bible and BibleHub interlinears. Hebrew references follow the Hebrew Bible, so some (e.g. Psalm titles) differ by about a verse.", "In interface languages other than Korean and English, the notes are shown in machine translation."]]},
   {ko:["기록 · 별표 · 폴더", ["오른쪽 위 \"🕘 기록\"을 누르면 번역했던 문장 목록이 열립니다. 문장을 누르면 다시 번역합니다.", "최근 기록은 200개까지 보관됩니다. Mac·Windows 작은 번역 창에서 번역한 문장도 여기에 남고, 창 아래 \"☆ 보관…\"에서 별표나 폴더로 바로 보관할 수 있습니다.", "☆를 눌러 별표(★)한 문장은 200개 제한과 상관없이 계속 남습니다. 번역 결과 제목 옆의 \"☆ 별표\"로 지금 문장에 바로 별표할 수 있습니다.", "문장마다 폴더를 고르거나 \"＋ 새 폴더\"로 만들어 분류합니다. 폴더에 넣은 문장도 계속 남습니다.", "\"📁 폴더\" 탭에서 폴더 이름을 바꾸거나 지우고, \"◀ 앞으로 / 뒤로 ▶\"와 \"이름순 정렬\"로 순서를 정합니다.", "\"📖 위키 카드\"를 누르면 문장마다 번역과 낱말 풀이·어원(분석할 때 저장한 것)이 담긴 카드로 봅니다. \"번역 가리기\"를 켜면 뜻이 흐리게 가려지고, 떠올려 본 뒤 눌러서 확인합니다. \"한 장씩 보기\"(← → 키)와 \"섞기\"로 복습합니다. \"다시 분석\"을 누르면 그 문장을 다시 번역·분석해 카드를 채웁니다.", "기록은 이 기기의 이 브라우저(앱)에만 저장됩니다. 다른 기기와는 공유되지 않습니다."]],
    en:["History, stars and folders", ["Press \"🕘 History\" at the top right to open the list of sentences you translated. Tap a sentence to translate it again.", "The 200 most recent entries are kept. Sentences translated in the small translation window on Mac and Windows are recorded here too, and \"☆ Keep…\" at the bottom of that window saves them to Starred or a folder.", "Sentences you star (★) are kept permanently, regardless of the 200-entry limit. You can star the current sentence with \"☆ Star\" next to the results heading.", "Sort sentences into folders by choosing a folder or creating one with \"＋ New folder\". Sentences in folders are also kept permanently.", "In the \"📁 Folders\" tab you can rename or delete folders and set their order by moving them or sorting by name.", "Press \"📖 Wiki cards\" to see each sentence as a card with its translations and the word notes and etymology saved when it was analyzed. Turn on \"Hide translations\" to blur the meanings, recall them, then tap to check. Review with \"One card at a time\" (← → keys) and \"Shuffle\". \"Analyze again\" translates and analyzes the sentence again to fill in the card.", "History is stored only in this browser (app) on this device. It is not shared with other devices."]]},
+  {ko:["예문 · 빈칸 연습 · 패턴", ["낱말이나 짧은 문장(약 12낱말까지)을 번역하면 어원 아래에 그 표현이 쓰인 실제 문장이 두 개까지 나옵니다. 작은 번역 창에서는 번역 바로 아래에 나옵니다.", "문장마다 출처와 \"사람 번역 / 자동 번역\"이 표시됩니다. 확인된 예문이 없으면 지어내지 않고 없다고 알립니다.", "\"빈칸 연습\"을 누르면 배운 낱말이 가려집니다. 직접 쓰고 Enter를 누르면 맞았는지 알려 줍니다.", "\"카드에 추가\"를 누르면 🎓 학습의 카드 복습과 빈칸 연습에 들어가고, 잊을 때쯤 다시 나옵니다.", "문장에서 🧩 패턴이 보이면 \"연습하기\"를 눌러 같은 문형을 연습합니다.", "예문을 찾을 때 고른 낱말·문장이 예문 사이트 Tatoeba로도 전송됩니다. 이 서버는 3초에 한 번쯤만 곧바로 답하므로, 잇따라 찾으면 예문이 몇 초 늦게 나올 수 있습니다."]],
+   en:["Examples · fill the blank · patterns", ["Translate a word or short sentence (up to about 12 words) and up to two real sentences that use it appear below the etymology, or right below the translation in the small window.", "Each sentence shows its source and whether its meaning is a human or automatic translation. If no verified example exists, the app says so instead of making one up.", "Press \"Fill the blank\" to hide the word you are learning. Type it and press Enter to check.", "Press \"Add to cards\" to send the sentence to card review and Fill the blank in 🎓 Study, where it comes back just before you would forget it.", "When a 🧩 pattern is shown, press \"Practice\" to practise the same structure.", "To find examples, the selected word or sentence is also sent to the example site Tatoeba. That server answers quickly only about once every 3 seconds, so examples may arrive a few seconds later when you look up several words in a row."]]},
   {ko:["학습 모드 (🎓)", ["오른쪽 위 \"🎓 학습\"을 누릅니다. 번역한 문장이 모두 학습 카드가 되며, 번역이 함께 보관되어 복습은 인터넷 없이 할 수 있습니다.", "학습 언어(영어·러시아어·키르기스어 등), 뜻 언어, 방향, 범위(입력한 문장 전체 / 저장한 문장 / 별표 / 폴더)를 고릅니다.", "📇 카드 복습: 답을 본 뒤 \"다시 / 어려움 / 알맞음 / 쉬움\"을 고르면 그에 맞춰 다음 복습 날짜가 정해집니다.", "🧩 패턴: 영어 20개, 러시아어 22개, 키르기스어 20개 문장 패턴이 A1 → A2 → B1 → B2 단계로 나뉘어 있습니다. 한 패턴의 연습을 실수 없이 두 번 마치면 \"익힘\"이 되고, 한 단계의 80%를 익히면 다음 단계가 열립니다.", "패턴마다 내가 입력한 문장 중 그 패턴에 해당하는 문장이 함께 보이고 연습 문제로도 나옵니다.", "🔤 활용 연습: \"활용표 받기\"를 한 번 누르면(인터넷 필요) 러시아어 명사·동사·형용사와 키르기스어 명사의 활용표를 받아 두고, 그 뒤로는 인터넷 없이 형태 맞히기를 합니다.", "별표나 폴더가 없는 문장은 최근 200개까지만 남으므로, 오래 공부할 문장은 별표하거나 폴더에 넣어 두세요."]],
    en:["Study mode (🎓)", ["Press \"🎓 Study\" at the top right. Every sentence you translated becomes a study card, and its translations are stored with it, so review works without internet.", "Choose the language to learn (English, Russian, Kyrgyz and more), the meaning language, the direction, and the scope (all sentences you entered, saved sentences, starred, or a folder).", "📇 Card review: after seeing the answer, choose \"Again / Hard / Good / Easy\" and the next review date is set accordingly.", "🧩 Patterns: 20 English, 22 Russian and 20 Kyrgyz sentence patterns are divided into levels A1 → A2 → B1 → B2. Finishing a pattern's drill twice without mistakes marks it as mastered, and mastering 80% of a level opens the next one.", "Each pattern also shows your own sentences that match it, and they appear in its drill.", "🔤 Inflection drill: press \"Download inflection tables\" once (internet required) to store declension and conjugation tables for Russian nouns, verbs and adjectives and Kyrgyz nouns. After that you can practice the forms offline.", "Sentences without a star or folder are kept only among the 200 most recent, so star or file the ones you want to study for a long time."]]},
   {ko:["화면 언어 · 다크 모드 · 버전 기록", ["오른쪽 위 목록에서 화면 언어를 한국어 / English / Русский / Кыргызча / 中文 / Bahasa Indonesia 중에 고릅니다.", "🌙 / ☀️ 단추로 다크 모드와 라이트 모드를 바꿉니다.", "버전 단추(예: v2.8)를 누르면 현재 버전과 버전별로 바뀐 내용을 볼 수 있습니다.", "이 설명서는 오른쪽 위 \"📖 사용 설명서\" 단추로 언제든 다시 열 수 있습니다."]],
@@ -4818,7 +5176,7 @@ function paintTheme() {
   fillSl();
   const upd = () => { $('count').textContent = `${$('src').value.length} / 5000`; };
   $('src').addEventListener('input', upd);
-  // 입력을 잠깐(0.35초) 멈추면 번역을 미리 시작해 둔다: '번역'을 누르는 순간 결과가 바로 나온다
+  // 입력을 잠깐(0.22초) 멈추면 번역을 미리 시작해 둔다: '번역'을 누르는 순간 결과가 바로 나온다
   let preT = 0, preLast = '';
   const prefetch = () => { const text = $('src').value.trim(); if (text.length < 2 || text.length > 5000 || text === preLast) return; preLast = text;
     const sl = gSl($('sl').value), jobs = TARGETS.map(t => translateText(text, sl, gCode(t.code)));
@@ -4827,8 +5185,9 @@ function paintTheme() {
       if ($('src').value.trim() === text) preWords(text, lang); } catch {} })();
     const pre = k => loadBible(k).then(B => setTimeout(() => bibleText(B), 0)).catch(() => {});
     if (/[א-ת]/.test(text)) pre('he'); else if (/[Ͱ-Ͽἀ-῿]/.test(text)) pre('grc'); };
-  $('src').addEventListener('input', e => { clearTimeout(preT); if (!e.isComposing) preT = setTimeout(prefetch, e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop' ? 0 : 350); });
-  $('src').addEventListener('compositionend', () => { clearTimeout(preT); preT = setTimeout(prefetch, 350); });
+  $('src').addEventListener('input', e => { clearTimeout(preT); if (!e.isComposing) preT = setTimeout(prefetch, e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop' ? 0 : 220); });
+  setTimeout(() => { TR_DISK.load(); EXC.load(); }, 0); // 남겨 둔 번역·예문을 미리 읽어 둔다(첫 번역부터 곧바로)
+  $('src').addEventListener('compositionend', () => { clearTimeout(preT); preT = setTimeout(prefetch, 220); });
   $('src').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); run(); } }); // 한글 등 조합 중의 Enter는 글자 확정이므로 제외
   initHist();
   initStudy();
@@ -4981,6 +5340,7 @@ function paintTheme() {
     if (!lang) { try { lang = normLang((await translateBatch([text.slice(0, 300)], 'auto', 'en'))[0].lang); } catch { return; } }
     speak(text, lang, e.currentTarget);
   });
+  $('exs').addEventListener('click', e => { exClick(e, {say: (x, l, b) => speak(x, l, b), add: exAddCard, pat: openPattern}); });
   $('morph').addEventListener('click', e => { const w = e.target.dataset.word; if (w) speak(w, lastLang, e.target); });
   $('srcAcc').addEventListener('click', e => { const acc = e.target.dataset.acc; if (!acc) return; markAcc(acc); const text = $('src').value.trim(); if (text) speak(text, acc, e.target); });
   $('trs').addEventListener('click', async e => {
