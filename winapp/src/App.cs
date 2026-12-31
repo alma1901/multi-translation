@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Diagnostics;
 using System.Drawing;
@@ -59,7 +60,9 @@ namespace MultiTran
         readonly MsgWindow msg = new MsgWindow();
         readonly Hooks hooks = new Hooks();
         SettingsForm settings;
-        ToolStripMenuItem selItem, themeItem;
+        ToolStripMenuItem selItem, themeItem, dueItem;
+        int dueN; string dueMenu = ""; bool dueTip; Icon dueIcon;
+        readonly System.Windows.Forms.Timer dueTimer = new System.Windows.Forms.Timer { Interval = 600000 }, prepTimer = new System.Windows.Forms.Timer { Interval = 15000 };
 
         public App(string[] args, EventWaitHandle show)
         {
@@ -71,6 +74,11 @@ namespace MultiTran
             popup.OnUI = l => ChangeUI(l, "popup");
             main.OnUI = l => ChangeUI(l, "main");
             sel.Clicked = SelClicked;
+            main.OnCopy = popup.OnCopy;
+            main.OnDueNow = () => popup.Due();
+            popup.OnDue = ShowDue;
+            dueTimer.Tick += (s, e) => popup.Due(); dueTimer.Start();
+            prepTimer.Tick += (s, e) => { prepTimer.Stop(); main.Prepare(); }; prepTimer.Start();
 
             msg.HotKey = HotKeyPressed;
             msg.ClipboardChanged = ClipboardChanged;
@@ -129,6 +137,8 @@ namespace MultiTran
             var m = new ContextMenuStrip { Font = L.UiFont() };
             m.Items.Add(L.T("n_mClip"), null, (s, e) => popup.ShowText(ClipText.Read()));
             m.Items.Add(L.T("n_mOpen"), null, (s, e) => main.Open(null));
+            dueItem = new ToolStripMenuItem("🎓 " + dueMenu, null, (s, e) => main.OpenStudy()) { Visible = dueMenu != "" };
+            m.Items.Add(dueItem);
             m.Items.Add(new ToolStripSeparator());
             selItem = new ToolStripMenuItem(L.T("n_mSel"), null, (s, e) => ToggleSel());
             m.Items.Add(selItem);
@@ -154,8 +164,7 @@ namespace MultiTran
                 foreach (ToolStripMenuItem it in themeItem.DropDownItems) it.Checked = (string)it.Tag == t;
             };
             tray.ContextMenuStrip = m;
-            tray.Icon = new Icon(icon, SystemInformation.SmallIconSize);
-            tray.Text = L.T("w_tray");
+            PaintDue();
             tray.Visible = true;
             // 왼쪽 클릭에도 메뉴를 연다
             tray.MouseUp += (s, e) =>
@@ -163,8 +172,53 @@ namespace MultiTran
                 if (e.Button != MouseButtons.Left) return;
                 typeof(NotifyIcon).GetMethod("ShowContextMenu", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(tray, null);
             };
-            tray.BalloonTipClicked += (s, e) => main.Open(null);
+            tray.BalloonTipClicked += (s, e) => { if (dueTip) { dueTip = false; main.OpenStudy(); } else main.Open(null); };
+            tray.BalloonTipClosed += (s, e) => dueTip = false;
         }
+        // 하루 알림: 알림 영역 아이콘에 점을 찍고 개수를 보이며, 정한 시각이 지나면 하루 한 번 알린다
+        void ShowDue(Dictionary<string, object> m)
+        {
+            try
+            {
+                dueN = m.TryGetValue("n", out var n) ? Convert.ToInt32(n) : 0;
+                dueMenu = m.TryGetValue("menu", out var mv) ? mv as string ?? "" : "";
+                if (dueItem != null) { dueItem.Text = "🎓 " + dueMenu; dueItem.Visible = dueMenu != ""; }
+                PaintDue();
+                int h = m.TryGetValue("h", out var hv) ? Convert.ToInt32(hv) : -1;
+                var today = DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+                if (h < 0 || dueN <= 0 || DateTime.Now.Hour < h || Prefs.Get("dueDay", "") == today) return;
+                Prefs.Set("dueDay", today); dueTip = true;
+                tray.ShowBalloonTip(8000, m["title"] as string ?? "Multi_Tran", m["text"] as string ?? " ", ToolTipIcon.Info);
+            }
+            catch (Exception ex) { Log.Write("하루 알림 오류: " + ex.Message); }
+        }
+        void PaintDue()
+        {
+            var old = dueIcon;
+            dueIcon = new Icon(icon, SystemInformation.SmallIconSize);
+            if (dueN > 0)
+            {
+                using (var b = dueIcon.ToBitmap())
+                using (var g = Graphics.FromImage(b))
+                {
+                    g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                    float d = b.Width * 0.5f;
+                    g.FillEllipse(Brushes.White, b.Width - d - 1, 0, d + 1, d + 1);
+                    g.FillEllipse(Brushes.Crimson, b.Width - d, 1, d - 1, d - 1);
+                    var hi = b.GetHicon();
+                    using (var t = Icon.FromHandle(hi)) { dueIcon.Dispose(); dueIcon = (Icon)t.Clone(); }
+                    // Clone은 원래 핸들을 함께 쓰므로, 새 아이콘으로 바꿀 때까지 핸들을 남겨 둔다(아래에서 이전 것을 정리)
+                    dueHandle2 = dueHandle; dueHandle = hi;
+                }
+            }
+            tray.Icon = dueIcon;
+            var tip = L.T("w_tray") + (dueN > 0 ? " · " + dueMenu : "");
+            tray.Text = tip.Length > 63 ? tip.Substring(0, 62) + "…" : tip;
+            old?.Dispose();
+            if (dueHandle2 != IntPtr.Zero) { DestroyIcon(dueHandle2); dueHandle2 = IntPtr.Zero; }
+        }
+        IntPtr dueHandle, dueHandle2;
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
         public void ToggleSel()
         {
             Prefs.Set("selButton", !Prefs.GetBool("selButton", true));

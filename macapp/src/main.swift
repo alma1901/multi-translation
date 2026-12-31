@@ -5,6 +5,7 @@ import WebKit
 import Carbon
 import ServiceManagement
 import ApplicationServices
+import UserNotifications
 
 let D = UserDefaults.standard
 D.register(defaults: [
@@ -184,6 +185,9 @@ final class Popup: NSObject, WKScriptMessageHandler, WKNavigationDelegate, NSWin
     var outsideMonitor: Any?
     var onFull: ((String) -> Void)?
     var onCopy: ((String) -> Void)?
+    var onDue: (([String: Any]) -> Void)?
+    // 복습할 것이 몇 개인지 다시 세어 달라고 한다(답은 'due' 메시지로 온다)
+    func due() { if ready { web.evaluateJavaScript("MT.due && MT.due()") } }
     static let defaultWidth: CGFloat = 420
     let minSize = NSSize(width: 300, height: 150)
     // 사용자가 끌어서 정한 크기(없으면 내용에 맞춰 높이가 저절로 바뀜)
@@ -325,6 +329,7 @@ final class Popup: NSObject, WKScriptMessageHandler, WKNavigationDelegate, NSWin
         case "prefs": if let v = m["v"] as? String { D.set(v, forKey: "popupPrefs") }
         case "copy": if let v = m["v"] as? String { onCopy?(v) }
         case "full": if let v = m["v"] as? String { hide(); onFull?(v) }
+        case "due": onDue?(m)
         case "url": if let v = m["v"] as? String, let u = URL(string: v), u.scheme == "https" { NSWorkspace.shared.open(u) } // 다른 번역기 비교 링크 → 기본 브라우저
         default: break
         }
@@ -335,15 +340,45 @@ final class Popup: NSObject, WKScriptMessageHandler, WKNavigationDelegate, NSWin
 final class MainWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     var win: NSWindow?
     var onUI: ((String) -> Void)?
+    var onCopy: ((String) -> Void)?, onDueNow: (() -> Void)?
+    // 하루 알림 시각을 고르면 알림 허락을 묻는다(처음 한 번 macOS가 묻는다)
+    func askNotify() {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { ok, _ in
+            if !ok { DispatchQueue.main.async { self.web?.evaluateJavaScript("window.remDenied && window.remDenied()") } }
+        }
+    }
     // 전체 화면에서 화면 언어를 바꾸면 앱(메뉴·작은 번역 창)도 따라 바꾼다
     func userContentController(_ c: WKUserContentController, didReceive msg: WKScriptMessage) {
-        guard let m = msg.body as? [String: Any], m["t"] as? String == "ui", let v = m["v"] as? String else { return }
-        onUI?(v)
+        guard let m = msg.body as? [String: Any], let v = m["v"] as? String else { return }
+        switch m["t"] as? String {
+        case "ui": onUI?(v)
+        case "copy": onCopy?(v)
+        case "dueNow": onDueNow?()
+        case "remAsk": askNotify()
+        case "save": save(name: (m["name"] as? String) ?? "Multi_Tran_backup.json", text: v)
+        default: break
+        }
+    }
+    // 학습 기록 백업: 저장할 곳은 사용자가 고른다
+    func save(name: String, text: String) {
+        guard let win = win else { return }
+        let p = NSSavePanel(); p.nameFieldStringValue = (name as NSString).lastPathComponent; p.canCreateDirectories = true
+        p.beginSheetModal(for: win) { r in
+            guard r == .OK, let u = p.url else { return }
+            do { try text.write(to: u, atomically: true, encoding: .utf8) } catch { NSAlert(error: error).runModal() }
+        }
+    }
+    // 백업 불러오기: <input type="file">이 여는 파일 고르기 창
+    func webView(_ w: WKWebView, runOpenPanelWith p: WKOpenPanelParameters, initiatedByFrame f: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
+        let o = NSOpenPanel(); o.canChooseFiles = true; o.canChooseDirectories = false; o.allowsMultipleSelection = false
+        guard let win = win else { completionHandler(nil); return }
+        o.beginSheetModal(for: win) { r in completionHandler(r == .OK ? o.urls : nil) }
     }
     func setUI(_ l: String) { if loaded { web?.evaluateJavaScript("typeof setUI === 'function' && UI !== '\(l)' && setUI('\(l)')") } }
     var web: WKWebView?
-    var loaded = false, pending: String?
-    func open(text: String?) {
+    var loaded = false, pending: String?, study = false
+    // 창을 띄우지 않고 화면만 미리 만들어 둔다: '열기'를 누르면 기다림 없이 나온다
+    func prepare() {
         if win == nil {
             let cfg = WKWebViewConfiguration()
             cfg.mediaTypesRequiringUserActionForPlayback = []
@@ -361,6 +396,11 @@ final class MainWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
                 w.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
             }
         }
+    }
+    func openStudy() { study = true; open(text: nil); goStudy() }
+    func goStudy() { if loaded && study { study = false; web?.evaluateJavaScript("window.openStudy && openStudy('today')") } }
+    func open(text: String?) {
+        prepare()
         NSApp.activate(ignoringOtherApps: true)
         win?.makeKeyAndOrderFront(nil)
         if let t = text, !t.isEmpty { if loaded { fill(t) } else { pending = t } }
@@ -369,7 +409,7 @@ final class MainWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
         let arg = String(data: try! JSONSerialization.data(withJSONObject: [t]), encoding: .utf8)!
         web?.evaluateJavaScript("(function(t){var s=document.getElementById('setup'); if(s) s.hidden=true; var e=document.getElementById('src'); e.value=t; e.dispatchEvent(new Event('input')); run(); window.scrollTo(0,0);})(\(arg)[0])")
     }
-    func webView(_ w: WKWebView, didFinish n: WKNavigation!) { loaded = true; if let p = pending { pending = nil; fill(p) } }
+    func webView(_ w: WKWebView, didFinish n: WKNavigation!) { loaded = true; if let p = pending { pending = nil; fill(p) }; goStudy() }
     // 바깥 링크는 기본 브라우저로
     func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         if let u = a.request.url, u.scheme == "http" || u.scheme == "https", a.navigationType == .linkActivated { NSWorkspace.shared.open(u); decisionHandler(.cancel); return }
@@ -528,9 +568,10 @@ final class Settings: NSObject {
 }
 
 // MARK: - 앱
-final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
+final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUserNotificationCenterDelegate {
     var status: NSStatusItem!
-    var selItem: NSMenuItem?
+    var selItem: NSMenuItem?, dueItem: NSMenuItem?
+    var due: (n: Int, menu: String) = (0, "")
     let popup = Popup()
     let main = MainWindow()
     let settings = Settings()
@@ -544,6 +585,11 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         popup.onCopy = { [weak self] t in self?.writeClipboard(t) }
         popup.onUI = { [weak self] l in self?.changeUI(l, from: "popup") }
         main.onUI = { [weak self] l in self?.changeUI(l, from: "main") }
+        main.onCopy = { [weak self] t in self?.writeClipboard(t) }
+        main.onDueNow = { [weak self] in DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self?.popup.due() } }
+        popup.onDue = { [weak self] m in self?.showDue(m) }
+        Timer.scheduledTimer(withTimeInterval: 600, repeats: true) { [weak self] _ in self?.popup.due() }
+        UNUserNotificationCenter.current().delegate = self
         settings.onChange = { [weak self] in self?.applyHotKey() }
         settings.onTheme = { [weak self] t in self?.popup.setTheme(t) }
         settings.onResetSize = { [weak self] in self?.popup.resetSize() }
@@ -563,9 +609,33 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         mtLog("시작: 손쉬운 사용 권한 \(AXIsProcessTrusted() ? "있음" : "없음")")
         let args = CommandLine.arguments
         if let i = args.firstIndex(of: "--selftest"), i + 2 < args.count { selftest(text: args[i + 1], out: args[i + 2]); return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 12) { [weak self] in self?.main.prepare() }
         if !D.bool(forKey: "welcomed") { D.set(true, forKey: "welcomed"); welcome() }
     }
     func applicationShouldHandleReopen(_ s: NSApplication, hasVisibleWindows f: Bool) -> Bool { settings.open(); return true }
+
+    // 하루 알림: 메뉴 막대에 복습할 개수를 보이고, 정한 시각이 지나면 하루 한 번 알린다
+    func showDue(_ m: [String: Any]) {
+        due = ((m["n"] as? Int) ?? 0, (m["menu"] as? String) ?? "")
+        paintDue()
+        guard let h = m["h"] as? Int, h >= 0, due.n > 0, Calendar.current.component(.hour, from: Date()) >= h, !CommandLine.arguments.contains("--selftest") else { return }
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; let today = f.string(from: Date())
+        if D.string(forKey: "dueDay") == today { return }
+        let c = UNMutableNotificationContent(); c.title = (m["title"] as? String) ?? "Multi_Tran"; c.body = (m["text"] as? String) ?? ""
+        UNUserNotificationCenter.current().getNotificationSettings { s in
+            guard s.authorizationStatus == .authorized else { return }
+            D.set(today, forKey: "dueDay")
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "mt-due", content: c, trigger: nil))
+        }
+    }
+    func paintDue() {
+        status.button?.imagePosition = due.n > 0 ? .imageLeading : .imageOnly
+        status.button?.title = due.n > 0 ? (due.n > 99 ? "99+" : "\(due.n)") : ""
+        dueItem?.title = "🎓 " + due.menu; dueItem?.isHidden = due.menu.isEmpty
+    }
+    @objc func openStudy() { main.openStudy() }
+    func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) { DispatchQueue.main.async { self.main.openStudy() }; done() }
+    func userNotificationCenter(_ c: UNUserNotificationCenter, willPresent n: UNNotification, withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) { done([.banner, .sound]) }
 
     func buildMenu() {
         if status == nil {
@@ -578,6 +648,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let m = NSMenu()
         m.addItem(withTitle: T("n_mClip"), action: #selector(translateClipboard), keyEquivalent: "")
         m.addItem(withTitle: T("n_mOpen"), action: #selector(openMain), keyEquivalent: "")
+        dueItem = m.addItem(withTitle: "🎓", action: #selector(openStudy), keyEquivalent: "")
         m.addItem(.separator())
         selItem = m.addItem(withTitle: T("n_mSel"), action: #selector(toggleSelMenu), keyEquivalent: "")
         let tm = NSMenu()
@@ -596,7 +667,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         m.addItem(withTitle: T("m_mQuit"), action: #selector(quit), keyEquivalent: "q")
         m.items.forEach { if $0.submenu == nil { $0.target = self } }
         m.delegate = self
-        status.menu = m
+        status.menu = m; paintDue()
         // 숨은 앱 메뉴: 전체 창에서 ⌘C·⌘V·⌘A·⌘Z가 되게
         let mm = NSMenu(), appItem = NSMenuItem(), editItem = NSMenuItem()
         mm.addItem(appItem); mm.addItem(editItem)
@@ -799,7 +870,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let w = popup.web
         func js(_ code: String, _ k: @escaping (Any?) -> Void) { w.evaluateJavaScript(code) { r, e in k(r ?? "ERR \(String(describing: e))") } }
         let bg = "getComputedStyle(document.querySelector('.box')).backgroundColor + ' / theme=' + (document.documentElement.dataset.theme||'')"
-        popup.show(text)
+        popup.show(text); main.prepare()
         DispatchQueue.main.asyncAfter(deadline: .now() + 7) {
             log += "FRAME \(self.popup.panel.frame)\nVISIBLE \(self.popup.panel.isVisible)\n"
             log += "HEAD \(w.head) GRIP \(w.grip) CTLS \(w.ctls.count)\n"
@@ -834,7 +905,8 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
                                         w.callAsyncJavaScript(edit, arguments: [:], in: nil, in: .page) { r2 in
                                         log += "EDIT \((try? r2.get()) ?? "fail")\nKEY \(self.popup.panel.isKeyWindow) canKey=\(self.popup.panel.canBecomeKey)\n"
                                         js("document.getElementById('box').innerText") { body in
-                                            w.callAsyncJavaScript("const sl = ms => new Promise(r => setTimeout(r, ms)); let plays = 0; const op = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { plays++; return op.call(this); }; const keepAuto = P.autoSay; P.autoSay = ''; const cur1 = () => [...document.querySelectorAll('#trs .sec.tr:not(.stale) .txt')].map(x => x.textContent).join('|'); async function tm(t, doPre) { if (doPre) { MT.pre(t); await sl(1500); } const b = cur1(); let t0; const done = new Promise(r => { const mo = new MutationObserver(() => { const c = cur1(); if (c && c !== b && !/번역 중/.test(c)) { mo.disconnect(); r(performance.now() - t0); } }); mo.observe(document.getElementById('body'), {childList: true, subtree: true, characterData: true}); setTimeout(() => { mo.disconnect(); r(-1); }, 8000); }); t0 = performance.now(); MT.show(t); return Math.round(await done); } const n = Date.now() % 100000; const cold = await tm('Speed test ' + n + ' about the weather today.', false); const warmT = await tm('Prefetched sentence ' + n + ' about a quiet garden.', true); const again = await tm('Speed test ' + n + ' about the weather today.', false); await sl(2500); const silent = plays; P.autoSay = 'tr'; await tm('Auto voice check ' + n + ' sentence.', false); await sl(1500); const autoPlays = plays - silent; MT.stop(); P.autoSay = keepAuto; HTMLMediaElement.prototype.play = op; const speed = 'SPEED cold=' + cold + 'ms pre=' + warmT + 'ms again=' + again + 'ms autoOff-plays=' + silent + ' autoOn-plays=' + autoPlays; const he = 'בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃', gr = 'Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν.'; const a = await Promise.all([MT.ttsTest('ko'), MT.ttsTest('en'), MT.ttsTest('ru'), MT.ttsTest('iw', he), MT.ttsTest('el', gr)]); a.push(await MT.sayTest(he)); a.push(await MT.sayTest(gr)); a.unshift(speed); const t0b = performance.now(); const bb = await translate('יְהוָ֥ה רֹ֝עִ֗י לֹ֣א אֶחְסָֽר׃ בִּנְא֣וֹת דֶּ֭שֶׁא יַרְבִּיצֵ֑נִי עַל־מֵ֖י מְנֻח֣וֹת יְנַהֲלֵֽנִי׃', 'auto', 'ko'); a.unshift('BIBLE ' + bb.bible + ' src=' + bb.src + ' ' + Math.round(performance.now() - t0b) + 'ms ' + bb.text.slice(0, 40)); return a", arguments: [:], in: nil, in: .page) { r in
+                                            w.callAsyncJavaScript("window.MT_NOGV = 1; const sl = ms => new Promise(r => setTimeout(r, ms)); let plays = 0; const op = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { plays++; return op.call(this); }; const keepAuto = P.autoSay; P.autoSay = ''; const cur1 = () => [...document.querySelectorAll('#trs .sec.tr:not(.stale) .txt')].map(x => x.textContent).join('|'); async function tm(t, doPre) { if (doPre) { MT.pre(t); await sl(1500); } const b = cur1(); let t0; const done = new Promise(r => { const mo = new MutationObserver(() => { const c = cur1(); if (c && c !== b && !/번역 중/.test(c)) { mo.disconnect(); r(performance.now() - t0); } }); mo.observe(document.getElementById('body'), {childList: true, subtree: true, characterData: true}); setTimeout(() => { mo.disconnect(); r(-1); }, 8000); }); t0 = performance.now(); MT.show(t); return Math.round(await done); } const n = Date.now() % 100000; const cold = await tm('Speed test ' + n + ' about the weather today.', false); const warmT = await tm('Prefetched sentence ' + n + ' about a quiet garden.', true); const again = await tm('Speed test ' + n + ' about the weather today.', false); await sl(2500); const silent = plays; P.autoSay = 'tr'; await tm('Auto voice check ' + n + ' sentence.', false); await sl(1500); const autoPlays = plays - silent; MT.stop(); P.autoSay = keepAuto; HTMLMediaElement.prototype.play = op; const speed = 'SPEED cold=' + cold + 'ms pre=' + warmT + 'ms again=' + again + 'ms autoOff-plays=' + silent + ' autoOn-plays=' + autoPlays; const he = 'בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃', gr = 'Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν.'; const a = await Promise.all([MT.ttsTest('ko'), MT.ttsTest('en'), MT.ttsTest('ru'), MT.ttsTest('iw', he), MT.ttsTest('el', gr)]); a.push(await MT.sayTest(he)); a.push(await MT.sayTest(gr)); a.unshift(speed); const t0b = performance.now(); const bb = await translate('יְהוָ֥ה רֹ֝עִ֗י לֹ֣א אֶחְסָֽר׃ בִּנְא֣וֹת דֶּ֭שֶׁא יַרְבִּיצֵ֑נִי עַל־מֵ֖י מְנֻח֣וֹת יְנַהֲלֵֽנִי׃', 'auto', 'ko'); a.unshift('BIBLE ' + bb.bible + ' src=' + bb.src + ' ' + Math.round(performance.now() - t0b) + 'ms ' + bb.text.slice(0, 40)); return a", arguments: [:], in: nil, in: .page) { r in
+                                                log += "DUE n=\(self.due.n) menu=\(self.due.menu) MAIN loaded=\(self.main.loaded)\n"
                                                 log += "TTS \((try? r.get()) ?? "fail")\nUI \(curUI()) MENU \(self.status.menu?.items.map { $0.title }.filter { !$0.isEmpty }.joined(separator: " | ") ?? "")\n---\n\(body ?? "")"
                                                 for (k, v) in keep { if let v = v { D.set(v, forKey: k) } else { D.removeObject(forKey: k) } }
                                                 try? log.write(toFile: out, atomically: true, encoding: .utf8)

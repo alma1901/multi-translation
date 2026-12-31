@@ -7,7 +7,7 @@ SDK="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 BT="$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)"
 JAR="$(ls -d "$SDK"/platforms/android-* | sort -V | tail -1)/android.jar"
 export JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@17}"; export PATH="$JAVA_HOME/bin:$PATH"
-VERSION_CODE=34; VERSION_NAME=6.0  # index.html의 APP_VERSION과 맞춘다
+VERSION_CODE=40; VERSION_NAME=6.6  # index.html의 APP_VERSION과 맞춘다
 
 # 웹 화면을 앱 안에 넣는다
 rm -rf build assets/www && mkdir -p build/classes build/dex assets/www

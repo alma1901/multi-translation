@@ -97,6 +97,8 @@ body.secDrag,body.secDrag *{cursor:grabbing!important;user-select:none!important
     <label data-tt="p_modeT"><span data-tx="p_mode"></span> <select id="mode"><option value="lit" data-tx="p_lit"></option><option value="mid" data-tx="p_mid"></option><option value="free" data-tx="p_free"></option></select></label>
     <label data-tt="p_autoT"><span data-tx="p_auto"></span> <select id="autoSay"><option value="" data-tx="p_off"></option><option value="tr" data-tx="p_tr"></option><option value="src" data-tx="p_src"></option></select></label>
     <label data-tt="p_rateT"><span data-tx="p_rate"></span> <select id="rate"><option value="0.6" data-tx="p_r06"></option><option value="0.8" data-tx="p_r08"></option><option value="1" selected data-tx="p_r1"></option><option value="1.2" data-tx="p_r12"></option></select></label>
+    <label><span class="gvLab"></span> <select class="gvSel" style="max-width:15em"></select></label>
+    <span id="gvNote" hidden style="flex-basis:100%"></span>
   </div>
   <div class="scroll" id="body"></div>
   <div class="foot">
@@ -126,7 +128,7 @@ if (!NS.langs.includes(UI)) UI = 'en';
 const T_ = (k, ...a) => { const v = NS.s[k]; const s = v ? (v[NS.langs.indexOf(UI)] || v[0]) : k; return s.replace(/\{(\d)\}/g, (_, i) => a[i] ?? ''); };
 function applyUI() {
   document.documentElement.lang = UI;
-  document.querySelectorAll('[data-tx]').forEach(e => e.textContent = T_(e.dataset.tx));
+  document.querySelectorAll('[data-tx]').forEach(e => e.textContent = T_(e.dataset.tx)); try { gvPaint(); } catch {}
   document.querySelectorAll('[data-tt]').forEach(e => e.title = T_(e.dataset.tt));
 }
 /* ── 언어 이름(화면 언어로) ── */
@@ -221,12 +223,7 @@ async function litLine(text, lang, tl) {
   return `<div class="litw" dir="${/[א-ת]/.test(text) ? 'rtl' : 'ltr'}">${ws.map((w, i) => `<span><bdi>${esc(w)}</bdi><b dir="auto">${esc(gl[i] || '—')}</b></span>`).join('')}</div>`;
 }
 const MEMO = new Map(); // 같은 글·같은 언어 쌍은 다시 묻지 않는다
-const DISK = { // 이 기기에 남겨 두는 번역(최근 2,500개): 같은 글을 다시 번역하면 네트워크 없이 곧바로
-  m: null, t: 0,
-  load() { if (!this.m) { try { this.m = new Map(JSON.parse(localStorage.getItem('trcp3') || '[]')); } catch { this.m = new Map(); } } return this.m; },
-  put(k, v) { const m = this.load(); m.delete(k); m.set(k, v); while (m.size > 2500) m.delete(m.keys().next().value);
-    clearTimeout(this.t); this.t = setTimeout(() => { let s = JSON.stringify([...m]); while (s.length > 9e5 && m.size > 50) { for (let i = m.size >> 2; i > 0; i--) m.delete(m.keys().next().value); s = JSON.stringify([...m]); } try { localStorage.setItem('trcp3', s); } catch { m.clear(); } }, 800); },
-};
+/*FASTCORE*/
 /* 번역 방식(전체 화면과 같음) — 직역: 구절마다 따로 / 중간역: 문장 전체(기본) / 의미역: 중국어(또는 일본어)를 거쳐 뜻 중심으로 */
 function clauses(s) {
   const a = (s.match(/[^,;:，、；：.!?。！？]+[,;:，、；：.!?。！？]*\s*/g) || [s]).filter(x => x.trim()), out = [], wc = x => x.trim().split(/\s+/).length;
@@ -238,7 +235,6 @@ async function translate(text, sl, tl, mode = P.mode || 'mid') {
   text = prepHe(text); // 성경 히브리어 악센트(칸틸레이션)가 붙은 채 보내면 번역 서버가 깨진 글을 돌려준다
   const key = mode + '|' + sl + '|' + tl + '|' + text, dk = (mode === 'mid' ? '' : mode + '|') + sl + '|' + tl + '|' + text;
   if (MEMO.has(key)) return MEMO.get(key);
-  const d = DISK.load().get(dk);
   const run1 = async () => {
     if (/^(auto|iw|he|el|grc)$/.test(sl) && /[א-ת\u0370-\u03FF\u1F00-\u1FFF]/.test(text)) { // 성경 구절이면 공유 저작물 영어 성경(WEB)을 근거로
       const bb = await bibleBase(text);
@@ -254,14 +250,17 @@ async function translate(text, sl, tl, mode = P.mode || 'mid') {
     return Promise.all(units.map(cl => Promise.all(cl.map(q => tr1(q, sl, tl))))).then(rss => { const rs = rss.flat();
       return {text: rss.map(r => r.length === 1 ? r[0].text : r.map(x => x.text.trim()).join(cjk ? '' : ' ') + ' ').join('').trim(), lang: norm(rs[0]?.lang || sl), mm: rs.some(r => r.mm), src: [...new Set(rs.map(r => r.src || 'gtx'))], mode}; });
   };
-  const p = d ? Promise.resolve({src: ['gtx'], mode, ...d}) : run1();
-  MEMO.set(key, p); p.then(r => { if (!r.text.trim()) MEMO.delete(key); else if (!d && !r.mm) DISK.put(dk, {text: r.text, lang: r.lang, src: r.src, via: r.via, same: r.same, bible: r.bible}); }, () => MEMO.delete(key)); // 빈 결과·실패는 기억하지 않는다
+  const p = FC.get('t|' + dk).then(d => d && String(d.text || '').trim() ? {mode, ...d, lang: norm(d.lang || sl), src: [].concat(d.src || 'gtx')}
+    : run1().then(r => { if (r.text.trim() && !r.mm) FC.put('t|' + dk, {text: r.text, lang: r.lang, src: r.src, via: r.via, same: r.same, bible: r.bible}); return r; })); // 전체 화면에서 번역한 것도 여기서 바로 찾는다
+  MEMO.set(key, p); p.then(r => { if (!r.text.trim()) MEMO.delete(key); }, () => MEMO.delete(key)); // 빈 결과·실패는 기억하지 않는다
   if (MEMO.size > 200) MEMO.delete(MEMO.keys().next().value);
   return p;
 }
 
 /* ── 원어민 발음 (Google 번역 음성 → 기기 음성 → 가까운 언어 음성) ── */
 const say = {token: 0, btn: null, label: '', audio: new Audio()};
+const autoClick = b => { say.auto = true; try { b.click(); } finally { say.auto = false; } };
+window.gvPicked = m => { stopSay(); const n = $('gvNote'); n.hidden = !(m === 'all' && !gvLS.get('gemini_key')); n.textContent = n.hidden ? '' : '🔊 ' + G_('tip'); fit(); };
 function stopSay() {
   say.token++; say.audio.onerror = null; say.audio.pause(); if (say.audio.currentTime) say.audio.currentTime = 0;
   try { speechSynthesis.cancel(); } catch {}
@@ -291,6 +290,7 @@ function gAudio(url) {
 }
 function preSay(text, lang) { // 결과가 나오면 첫 조각을 미리(고음질 기기 음성이 있거나 Google 음성이 없는 언어는 건너뛴다)
   try { text = prepHe(text); const base = lang.startsWith('zh') ? lang : lang.split('-')[0];
+    if (text && gvOn(base)) { gvWarm(text, lang === 'en' ? enAcc() : lang); return; }
     if (!text || NO_GTTS.has(base) || macVoice(lang, true)) return;
     const c = chunks(text)[0]; if (c) gAudio(gUrl(lang, c)); } catch {}
 }
@@ -370,7 +370,8 @@ async function speak(text, lang, btn, note) {
   const same = say.btn === btn; stopSay(); if (same || !text.trim()) return;
   const token = say.token; say.btn = btn; say.label = btn.textContent; btn.textContent = '■'; btn.classList.add('playing'); note.textContent = '';
   let msg = '';
-  try { msg = await sayAny(text, lang, token); }
+  const st = x => { if (token === say.token && say.btn) say.btn.textContent = x === 'wait' ? '⏳' : '■'; };
+  try { msg = await gvTry(text, lang, token, +P.rate || 1, st, undefined, t => sayAny(t, lang, token)); }
   catch { if (token === say.token) msg = T_(WIN ? 'p_noVoiceWin' : 'p_noVoiceMac', ko(lang)); }
   if (token !== say.token) return;
   if (msg) { note.textContent = '🔊 ' + msg; fit(); }
@@ -482,7 +483,7 @@ async function run(now) {
     $('srcLang').textContent = ko(src) + (P.sl === 'auto' ? T_('p_autoDet') : '');
     $('srcAcc').innerHTML = accRow(src);
     preSay(text, src); // 원문 발음도 미리
-    if (P.autoSay === 'src' && !say.btn) document.querySelector('.sec.src [data-act="say"]').click();
+    if (P.autoSay === 'src' && !say.btn) autoClick(document.querySelector('.sec.src [data-act="say"]'));
     const tg = effTargets(src);
     trSecs(tg); fit();
     showExamples(text, src, tg[0], id);
@@ -493,11 +494,11 @@ async function run(now) {
           box.querySelector('.tsrc').innerHTML = srcInfo(r, text, src, t);
           const li = box.querySelector('.lit'); li.hidden = r.mode !== 'lit'; li.innerHTML = '';
           if (r.mode === 'lit') litLine(text, src, t).then(h => { if (id === runId && h) { li.innerHTML = '<div class="litH">' + T_('p_litH') + '</div>' + h; fit(); } }).catch(() => {});
-          if (P.autoSay === 'tr' && t === tg[0] && !say.btn) box.querySelector('[data-act="say"]').click(); } }
+          if (P.autoSay === 'tr' && t === tg[0] && !say.btn) autoClick(box.querySelector('[data-act="say"]')); } }
       catch (e) { const box = secOf(t); if (id === runId && box) { box.querySelector('.txt').innerHTML = `<span class="err">${esc(T_('p_fail1', e.message))}</span>`; box.classList.remove('stale'); } }
       fit();
     }));
-    if (id === runId && Object.keys(got).length) histAdd(text, src, got);
+    if (id === runId && Object.keys(got).length) { histAdd(text, src, got); fcWords(text, P.sl, tg); }
   } catch (e) {
     if (id === runId) { shown = []; $('trs').innerHTML = `<div class="sec err">${esc(T_('p_fail2', e.message))}</div>`; }
   }
@@ -595,8 +596,8 @@ function paintLangs() {
   $('sl').innerHTML = opts(P.sl, `<option value="auto">${esc(T_('p_autoOpt'))}</option>`); $('sl').value = P.sl;
   $('add').innerHTML = opts('', `<option value="">${esc(T_('p_addOpt'))}</option>`); $('add').value = '';
 }
-applyUI(); paintLangs(); setTimeout(() => { DISK.load(); EXC.load(); }, 0); // 남겨 둔 번역·예문을 미리 읽어 둔다
-paintSave(); window.addEventListener('storage', e => { if (e.key === 'hist' || e.key === 'folders') paintSave(); if (e.key === 'ui' && e.newValue) MT.setUI(e.newValue); });
+applyUI(); paintLangs(); setTimeout(() => EXC.load(), 0); setTimeout(() => fcPack(fcLangs().slice(0, 3), P.targets.slice(0, 4)), 9000); // 남겨 둔 번역·예문을 미리 읽어 둔다
+paintSave(); let dueT = 0; window.addEventListener('storage', e => { if (/^(hist|lsn|mpstat|wkp|lday|study|rem|ui)$/.test(e.key || '')) { clearTimeout(dueT); dueT = setTimeout(() => MT.due(), 900); } if (e.key === 'hist' || e.key === 'folders') paintSave(); if (e.key === 'ui' && e.newValue) MT.setUI(e.newValue); });
 $('rate').value = String(P.rate || 1); if (!$('rate').value) $('rate').value = '1';
 $('autoSay').value = P.autoSay || '';
 $('mode').value = P.mode || 'mid';
@@ -608,6 +609,8 @@ document.addEventListener('dblclick', e => { if (e.target.id === 'grip' && !WIN)
 
 // 앱이 부른다: 새 글을 보여 주고 번역
 window.MT = {setTheme,
+  // 복습할 것이 있는지 앱(메뉴 막대·알림 영역)에 알린다
+  due() { try { post({t: 'due', ...dueInfo()}); } catch {} },
   // 화면 언어가 바뀌면(전체 화면·메뉴에서) 문구·언어 이름을 다시 그린다
   setUI(l) { if (!NS.langs.includes(l) || l === UI) return; UI = l; sortLangs(); applyUI(); paintLangs(); paintSave(); setTheme($('theme').dataset.t || 'auto');
     if (ed()) { const v = ed().value; $('body').innerHTML = ''; shown = []; frame(); ed().value = v; grow(); if (v.trim()) run(); } },
@@ -618,6 +621,12 @@ window.MT = {setTheme,
     fetch('https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=en&tl=ko&q=a', {cache: 'no-store'}).catch(() => {}); },
   show(text, pinned) { frame(); ed().value = String(text || '').trim().slice(0, 5000); ed().scrollTop = 0; grow(); $('pin').classList.toggle('on', !!pinned); run(); }, stop: stopSay,
   // 자체 점검용: 원어민 음성 파일을 받아 재생할 수 있는지 확인
+  // AI 발음 속도(자체 시험용): 다 받은 뒤 재생하던 때와 첫 소리까지를 잰다. 소리는 내지 않는다
+  gvTest: async () => { if (!gvLS.get('gemini_key')) return 'no-key'; const t = 'Бүгүн аба ырайы жакшы. Биз тоого чыгабыз, ' + (Date.now() % 900 + 100) + ' адам келет.', o = [], sess = {};
+    await gvVoiceNow('ky'); const v = await gvVoiceNow('ky'); o.push('voice=' + v); let t0 = performance.now();
+    try { await gvCall('interactions', {model: GV_MODELS[0], input: [{type: 'user_input', content: [{type: 'text', text: t}]}], response_format: {type: 'audio'}, generation_config: {speech_config: [{voice: v}]}}, 25000); o.push('old=' + Math.round(performance.now() - t0)); } catch (e) { o.push('old:' + e.kind + ' ' + e.message); }
+    for (const m of GV_MODELS) { const j = gvJob(t, 'ky', sess, m); try { await j.end; o.push((/lite/.test(m) ? 'lite' : 'flash') + ' first=' + Math.round(j.first) + ' all=' + Math.round(performance.now() - j.t0) + ' sec=' + (j.pcm.reduce((a, x) => a + x.length, 0) / 24000).toFixed(1)); } catch (e) { o.push(m + ':' + e.kind + ' ' + e.message); } }
+    return o.join(' | '); },
   ttsTest: (lang, text) => new Promise(ok => { const a = new Audio(); a.oncanplaythrough = () => ok('ok ' + a.duration.toFixed(1) + 's'); a.onerror = () => ok('error'); setTimeout(() => ok('timeout'), 8000);
     a.src = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${lang}&q=${encodeURIComponent(prepHe(text || (lang === 'ko' ? '안녕하세요' : 'Hello')))}`; a.load(); }),
   // 원문 칸 🔊를 실제로 눌러 끝까지 재생되는지(자체 시험용)
@@ -629,7 +638,7 @@ window.MT = {setTheme,
       if (log.length < 2 && a && !a.paused && a.currentTime > 0) log.push('playing@' + Math.round(performance.now() - t0) + 'ms');
       if (log.length > 1 && a && a.ended) log.push('ended'); if (log.length > 1 && !say.btn) { log.push('ended'); } }
     stopSay(); ok(s.dataset.lang + ':' + log.join('>') + (s.querySelector('.note').textContent ? ' note=' + s.querySelector('.note').textContent : '')); })};
-post({t: 'ready', ui: UI});
+gvPaint(); post({t: 'ready', ui: UI}); setTimeout(() => MT.due(), 1500); setInterval(() => MT.due(), 6e5);
 if (!native) MT.show(new URLSearchParams(location.search).get('q') || 'The quick brown fox jumps over the lazy dog.');
 </script>
 </body>

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -18,6 +19,9 @@ namespace MultiTran
         string pending;
         public bool Pinned;
         public Action<string> OnFull, OnCopy;
+        public Action<Dictionary<string, object>> OnDue;
+        // 복습할 것이 몇 개인지 다시 세어 달라고 한다(답은 'due' 메시지로 온다)
+        public void Due() { if (ready) Run("MT.due && MT.due()"); }
         public Action<string> OnUI;
         public void SetUI(string l) { if (ready) Run("MT.setUI && MT.setUI(" + Json.Str(l) + ")"); }
         const int DefaultW = 420, MinW = 300, MinH = 150, Border = 4;
@@ -181,6 +185,7 @@ namespace MultiTran
                 case "copy": OnCopy?.Invoke(v as string); break;
                 case "full": HideNow(); OnFull?.Invoke(v as string); break;
                 case "color": ApplyColor(v as string); break;
+                case "due": OnDue?.Invoke(m); break;
             }
         }
         // Windows에 창 옮기기·크기 바꾸기를 맡긴다(마우스 단추를 놓을 때까지)
@@ -230,8 +235,10 @@ namespace MultiTran
     sealed class MainForm : Form
     {
         WebView2 web = new WebView2();
-        bool loaded, started;
+        bool loaded, started, study;
         string pending;
+        public Action<string> OnCopy;
+        public Action OnDueNow;
         public MainForm(Icon icon)
         {
             Text = "Multi_Tran";
@@ -250,12 +257,20 @@ namespace MultiTran
             Size = new Size(Math.Min(Width, (int)(wa.Width * 0.9)), Math.Min(Height, (int)(wa.Height * 0.92)));
             Location = new Point(wa.Left + (wa.Width - Width) / 2, wa.Top + (wa.Height - Height) / 2);
         }
-        public async void Open(string text)
+        public void Open(string text)
         {
             if (!Visible) Show();
             if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
             Activate();
             if (!string.IsNullOrEmpty(text)) { if (loaded) Fill(text); else pending = text; }
+            Start();
+        }
+        // 창을 띄우지 않고 화면만 미리 만들어 둔다: '열기'를 누르면 기다림 없이 나온다
+        public void Prepare() { if (started || Visible) return; try { var a = Handle; var b = web.Handle; Start(); } catch (Exception ex) { Log.Write("전체 화면 미리 준비 실패: " + ex.Message); } }
+        public void OpenStudy() { study = true; Open(null); GoStudy(); }
+        void GoStudy() { if (loaded && study) { study = false; web.CoreWebView2?.ExecuteScriptAsync("window.openStudy && openStudy('today')"); } }
+        async void Start()
+        {
             if (started) return;
             started = true;
             try
@@ -266,10 +281,12 @@ namespace MultiTran
                 {
                     var m = Json.Obj(e.WebMessageAsJson); if (m == null) return;
                     m.TryGetValue("t", out var tv);
+                    if (tv as string == "copy" && m.TryGetValue("v", out var cv) && cv is string ct) BeginInvoke(new Action(() => OnCopy?.Invoke(ct)));
+                    if (tv as string == "dueNow") BeginInvoke(new Action(() => OnDueNow?.Invoke()));
                     if (tv as string == "voiceType") BeginInvoke(new Action(() => { Activate(); web.Focus(); N.SendWinH(); }));
                     if (tv as string == "ui" && m.TryGetValue("v", out var uv) && uv is string u) BeginInvoke(new Action(() => OnUI?.Invoke(u))); // 전체 화면에서 화면 언어를 바꿨다
                 };
-                web.CoreWebView2.NavigationCompleted += (s, e) => { loaded = true; if (pending != null) { var p = pending; pending = null; Fill(p); } };
+                web.CoreWebView2.NavigationCompleted += (s, e) => { loaded = true; if (pending != null) { var p = pending; pending = null; Fill(p); } GoStudy(); };
                 web.CoreWebView2.ProcessFailed += (s, e) =>
                 {
                     Log.Write("전체 화면 프로세스 문제: " + e.ProcessFailedKind);
