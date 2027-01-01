@@ -235,7 +235,7 @@ namespace MultiTran
     sealed class MainForm : Form
     {
         WebView2 web = new WebView2();
-        bool loaded, started, study;
+        bool loaded, started, study; bool lesson;
         string pending;
         public Action<string> OnCopy;
         public Action OnDueNow;
@@ -268,14 +268,16 @@ namespace MultiTran
         // 창을 띄우지 않고 화면만 미리 만들어 둔다: '열기'를 누르면 기다림 없이 나온다
         public void Prepare() { if (started || Visible) return; try { var a = Handle; var b = web.Handle; Start(); } catch (Exception ex) { Log.Write("전체 화면 미리 준비 실패: " + ex.Message); } }
         public void OpenStudy() { study = true; Open(null); GoStudy(); }
-        void GoStudy() { if (loaded && study) { study = false; web.CoreWebView2?.ExecuteScriptAsync("window.openStudy && openStudy('today')"); } }
+        public void OpenLesson() { study = lesson = true; Open(null); GoStudy(); } // 오늘의 수업을 바로 시작한다
+        void GoStudy() { if (loaded && study) { study = false; web.CoreWebView2?.ExecuteScriptAsync(lesson ? "window.openLesson && openLesson()" : "window.openStudy && openStudy('today')"); lesson = false; } }
+        readonly GoogleBack back = new GoogleBack();
         async void Start()
         {
             if (started) return;
             started = true;
             try
             {
-                await Web.Setup(web, "window.MT_WINAPP = true;" + (L.Saved ? " window.MT_UI = " + Json.Str(L.Cur) + ";" : ""));
+                await Web.Setup(web, "window.MT_WINAPP = true; window.MT_GA = true;" + (L.Saved ? " window.MT_UI = " + Json.Str(L.Cur) + ";" : ""));
                 // 웹 화면의 🎤: WebView2는 웹 음성 인식을 지원하지 않으므로 Windows 내장 음성 입력(Win+H)을 켜고 끈다
                 web.CoreWebView2.WebMessageReceived += (s, e) =>
                 {
@@ -283,6 +285,12 @@ namespace MultiTran
                     m.TryGetValue("t", out var tv);
                     if (tv as string == "copy" && m.TryGetValue("v", out var cv) && cv is string ct) BeginInvoke(new Action(() => OnCopy?.Invoke(ct)));
                     if (tv as string == "dueNow") BeginInvoke(new Action(() => OnDueNow?.Invoke()));
+                    if (tv as string == "oauth" && m.TryGetValue("v", out var av) && av is string au)
+                    {
+                        m.TryGetValue("ok", out var ao); m.TryGetValue("no", out var an);
+                        back.Start(au, ao as string, an as string, (js, done) => { try { BeginInvoke(new Action(() => { web.CoreWebView2?.ExecuteScriptAsync(js); if (done) Activate(); })); } catch { } });
+                    }
+                    if (tv as string == "oauthStop") back.Stop();
                     if (tv as string == "voiceType") BeginInvoke(new Action(() => { Activate(); web.Focus(); N.SendWinH(); }));
                     if (tv as string == "ui" && m.TryGetValue("v", out var uv) && uv is string u) BeginInvoke(new Action(() => OnUI?.Invoke(u))); // 전체 화면에서 화면 언어를 바꿨다
                 };

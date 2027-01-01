@@ -10,6 +10,7 @@ python3 $ROOT/tools/gen_strings.py # 화면 문구 표(팝업·메뉴·설정 �
 # 1) 화면: Mac 앱과 같은 번역 창(popup.html) + 전체 Multi_Tran(index.html)
 python3 ../macapp/make_popup.py $ROOT/index.html ../macapp/popup.html build/web/popup.html
 cp $ROOT/index.html build/web/www/index.html
+python3 $ROOT/tools/google_client.py build/web/www/index.html desktop
 cp -R $ROOT/bible build/web/www/bible   # 성경 원어 낱말 자료
 for f in icon-192.png icon-512.png apple-touch-icon.png manifest.webmanifest; do cp $ROOT/$f build/web/www/ 2>/dev/null || true; done
 # 2) 아이콘

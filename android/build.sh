@@ -7,16 +7,21 @@ SDK="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 BT="$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)"
 JAR="$(ls -d "$SDK"/platforms/android-* | sort -V | tail -1)/android.jar"
 export JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@17}"; export PATH="$JAVA_HOME/bin:$PATH"
-VERSION_CODE=40; VERSION_NAME=6.6  # index.html의 APP_VERSION과 맞춘다
+VERSION_CODE=50; VERSION_NAME=7.4  # index.html의 APP_VERSION과 맞춘다
+
+OUT="${MT_OUT:-../Multi_Tran.apk}"   # 시험용 빌드: MT_DEBUG=1 MT_OUT=다른경로 ./android/build.sh
 
 # 웹 화면을 앱 안에 넣는다
 rm -rf build assets/www && mkdir -p build/classes build/dex assets/www
 cp ../index.html ../manifest.webmanifest ../icon-192.png ../icon-512.png ../apple-touch-icon.png assets/www/
 cp -R ../bible assets/www/bible   # 성경 원어 낱말 자료
+# 구글 연결 번호는 묶는 동안만 넣는다(assets/www 는 저장소에 올라간다)
+trap 'cp ../index.html assets/www/index.html' EXIT
+python3 ../tools/google_client.py assets/www/index.html android
 
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link -o build/base.apk -I "$JAR" --manifest AndroidManifest.xml -A assets --java build/gen \
-  --min-sdk-version 24 --target-sdk-version 34 --version-code $VERSION_CODE --version-name $VERSION_NAME build/res.zip
+  --min-sdk-version 24 --target-sdk-version 34 --version-code $VERSION_CODE --version-name $VERSION_NAME ${MT_DEBUG:+--debug-mode} build/res.zip
 javac -nowarn -source 11 -target 11 -classpath "$JAR" -d build/classes $(find src build/gen -name '*.java') 2>&1 | grep -v "warning: \[options\]" || true
 "$BT/d8" --release --lib "$JAR" --min-api 24 --output build/dex $(find build/classes -name '*.class')
 (cd build/dex && zip -q -j ../base.apk classes.dex)
@@ -32,8 +37,8 @@ if [ ! -f signing/release.jks ]; then
     -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Four Language Translator" >/dev/null 2>&1
 fi
 "$BT/apksigner" sign --ks signing/release.jks --ks-pass file:signing/password.txt --key-pass file:signing/password.txt \
-  --out ../Multi_Tran.apk build/aligned.apk
-rm -f ../Multi_Tran.apk.idsig
-"$BT/apksigner" verify --verbose ../Multi_Tran.apk | grep -E "^Verif|scheme v[123]" || true
-"$BT/aapt2" dump badging ../Multi_Tran.apk | grep -E "^package|sdkVersion|targetSdk|application-label:|launchable|uses-permission"
-ls -la ../Multi_Tran.apk
+  --out "$OUT" build/aligned.apk
+rm -f "$OUT.idsig"
+"$BT/apksigner" verify --verbose "$OUT" | grep -E "^Verif|scheme v[123]" || true
+"$BT/aapt2" dump badging "$OUT" | grep -E "^package|sdkVersion|targetSdk|application-label:|launchable|uses-permission"
+ls -la "$OUT"

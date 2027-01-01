@@ -1,15 +1,27 @@
 package org.fourlang.translator;
 
 import android.Manifest;
+import android.accounts.Account;
+import android.accounts.AccountManager;
+import android.accounts.AccountManagerCallback;
+import android.accounts.AccountManagerFuture;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.media.AudioAttributes;
+import android.media.AudioDeviceCallback;
+import android.media.AudioDeviceInfo;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
@@ -36,14 +48,21 @@ public class MainActivity extends Activity {
     private static final String HOME = "https://" + HOST + "/index.html";
     private WebView web;
     private String shared = null;
+    private boolean lesson = false;              // 아이콘을 길게 눌러 "오늘의 수업"을 골랐으면 수업을 바로 시작한다
+    private Ear ear = null;
     private boolean study = false;               // 알림을 눌러 들어왔으면 학습 화면을 연다
-    private static final int REQ_SPEECH = 41, REQ_SAVE = 42, REQ_OPEN = 43, REQ_MIC = 44, REQ_NOTIFY = 45;
+    private static final int REQ_SPEECH = 41, REQ_SAVE = 42, REQ_OPEN = 43, REQ_MIC = 44, REQ_NOTIFY = 45, REQ_BT = 46;
     private String saveText = null;              // 저장할 곳을 고르는 동안 들고 있는 백업 내용
     private PermissionRequest micAsk = null;     // 마이크 허락을 기다리는 웹 화면의 요청
+
+    private boolean talking = false;             // 실시간 대화 중
+    private AudioFocusRequest focus = null;
+    private AudioDeviceCallback devs = null;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);   // 시험용 빌드에서만
         web = new WebView(this);
         setContentView(web);
 
@@ -131,6 +150,7 @@ public class MainActivity extends Activity {
     /** 다른 앱에서 "공유"로 넘어온 글을 받아 둔다. */
     private void takeShared(Intent it) {
         if (it != null && it.getBooleanExtra("study", false)) { study = true; it.removeExtra("study"); }
+        if (it != null && "org.fourlang.translator.LESSON".equals(it.getAction())) { study = lesson = true; it.setAction(Intent.ACTION_MAIN); }
         if (it != null && Intent.ACTION_SEND.equals(it.getAction())) {
             String t = it.getStringExtra(Intent.EXTRA_TEXT);
             if (t != null && !t.trim().isEmpty()) shared = t.trim();
@@ -139,8 +159,8 @@ public class MainActivity extends Activity {
 
     private void pushStudy() {
         if (!study) return;
-        web.evaluateJavascript("typeof openStudy === 'function' && (openStudy('today'), 1)", new android.webkit.ValueCallback<String>() {
-            @Override public void onReceiveValue(String v) { if ("1".equals(v)) study = false; }
+        web.evaluateJavascript(lesson ? "typeof openLesson === 'function' && (openLesson(), 1)" : "typeof openStudy === 'function' && (openStudy('today'), 1)", new android.webkit.ValueCallback<String>() {
+            @Override public void onReceiveValue(String v) { if ("1".equals(v)) study = lesson = false; }
         });
     }
 
@@ -163,6 +183,11 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         if (req == REQ_SAVE) { writeBackup(res == RESULT_OK && data != null ? data.getData() : null); return; }
+        if (req == REQ_GOOGLE) {
+            String n = res == RESULT_OK && data != null ? data.getStringExtra(AccountManager.KEY_ACCOUNT_NAME) : null;
+            if (n == null) gaSend(true, "", null, "cancel"); else gaToken(n, "", true);
+            return;
+        }
         if (req == REQ_OPEN) { if (res == RESULT_OK && data != null) readBackup(data.getData()); return; }
         if (req != REQ_SPEECH) return;
         String t = "";
@@ -176,6 +201,7 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int req, String[] names, int[] got) {
         super.onRequestPermissionsResult(req, names, got);
+        if (req == REQ_BT) { js("window.btDone && window.btDone()"); return; }
         if (req == REQ_NOTIFY) {
             if (got.length == 0 || got[0] != PackageManager.PERMISSION_GRANTED) web.evaluateJavascript("window.remDenied && window.remDenied()", null);
             return;
@@ -184,6 +210,38 @@ public class MainActivity extends Activity {
         PermissionRequest r = micAsk; micAsk = null;
         if (got.length > 0 && got[0] == PackageManager.PERMISSION_GRANTED) r.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
         else r.deny();
+    }
+
+    /* ── 구글 드라이브: 휴대폰에 로그인된 계정을 고르고 허용하면, 이 앱이 만든 파일만 다룰 수 있는 짧은 열쇠를 받는다. 비밀번호는 이 앱에 오지 않는다 ── */
+    private static final int REQ_GOOGLE = 46;
+    private static final String GA_TYPE = "com.google", GA_SCOPE = "oauth2:https://www.googleapis.com/auth/drive.file";
+
+    private void gaSend(boolean pick, String acc, String tok, String err) {
+        org.json.JSONObject o = new org.json.JSONObject();
+        try { o.put("pick", pick); o.put("acc", acc); o.put("tok", tok == null ? "" : tok); o.put("err", err == null ? "" : err); } catch (Exception ignored) { }
+        js("window.gaGot && window.gaGot(" + org.json.JSONObject.quote(o.toString()) + ")");
+    }
+
+    /** ask: 사용자가 방금 계정을 골랐을 때만 허용 창을 띄운다. 저절로 저장할 때는 창 없이 받고, 안 되면 다시 연결하라고 알린다. */
+    private void gaToken(final String acc, String bad, final boolean ask) {
+        AccountManager m = AccountManager.get(this);
+        if (bad != null && !bad.isEmpty()) m.invalidateAuthToken(GA_TYPE, bad);
+        AccountManagerCallback<Bundle> cb = new AccountManagerCallback<Bundle>() {
+            @Override
+            public void run(AccountManagerFuture<Bundle> f) {
+                try {
+                    String t = f.getResult().getString(AccountManager.KEY_AUTHTOKEN);
+                    gaSend(ask, acc, t, t == null ? "auth" : null);
+                } catch (android.accounts.OperationCanceledException e) { gaSend(ask, acc, null, "cancel");
+                } catch (java.io.IOException e) { gaSend(ask, acc, null, "net");
+                } catch (Exception e) { gaSend(ask, acc, null, String.valueOf(e.getMessage())); }
+            }
+        };
+        try {
+            Account a = new Account(acc, GA_TYPE);
+            if (ask) m.getAuthToken(a, GA_SCOPE, new Bundle(), this, cb, null);
+            else m.getAuthToken(a, GA_SCOPE, new Bundle(), false, cb, null);
+        } catch (Exception e) { gaSend(ask, acc, null, "auth"); }   // 계정이 이 기기에서 지워졌거나 볼 수 없게 되었다
     }
 
     /** 학습 기록 백업을 사용자가 고른 파일에 쓴다. */
@@ -217,8 +275,59 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    public void onBackPressed() {
-        if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+    public void onBackPressed() {   // 대화 중이면 멈추고, 회화의 안쪽 화면이면 한 단계 뒤로. 아니면 전처럼 닫는다
+        web.evaluateJavascript("window.appBack ? window.appBack() : 0", new android.webkit.ValueCallback<String>() {
+            @Override public void onReceiveValue(String v) { if (!"1".equals(v)) { if (web.canGoBack()) web.goBack(); else finish(); } }
+        });
+    }
+
+    private void js(final String code) {
+        runOnUiThread(new Runnable() { @Override public void run() { web.evaluateJavascript(code, null); } });
+    }
+
+    /* ── 실시간 대화: 화면이 꺼지지 않게 하고, 전화가 오거나 다른 앱이 소리를 가져가면 멈추며, 이어폰을 꽂거나 빼면 알려 준다 ── */
+    private AudioManager am() { return (AudioManager) getSystemService(Context.AUDIO_SERVICE); }
+
+    private boolean btOk() { return Build.VERSION.SDK_INT < 31 || checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED; }
+
+    /** kind 1: 유선·USB 이어폰, 2: 블루투스 이어폰 */
+    private boolean hasDevice(int kind) {
+        AudioManager a = am(); if (a == null) return false;
+        for (AudioDeviceInfo d : a.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+            int t = d.getType();
+            boolean wired = t == AudioDeviceInfo.TYPE_WIRED_HEADSET || t == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || t == AudioDeviceInfo.TYPE_USB_HEADSET || t == 23 /* 보청기 */;
+            boolean bt = t == AudioDeviceInfo.TYPE_BLUETOOTH_SCO || t == 26 /* BLE 이어폰 */;
+            if (kind == 1 ? wired : bt) return true;
+        }
+        return false;
+    }
+
+    private boolean earphones() { return hasDevice(1) || (hasDevice(2) && btOk()); }   // 블루투스는 허락이 없으면 소리가 스피커로 나간다
+
+    private final AudioManager.OnAudioFocusChangeListener lost = new AudioManager.OnAudioFocusChangeListener() {
+        @Override public void onAudioFocusChange(int c) { if (talking && (c == AudioManager.AUDIOFOCUS_LOSS || c == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)) js("window.talkLost && window.talkLost()"); }
+    };
+
+    private void setTalk(boolean on) {
+        AudioManager a = am(); if (on == talking || a == null) return; talking = on;
+        if (on) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            if (Build.VERSION.SDK_INT >= 26) {
+                focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setOnAudioFocusChangeListener(lost)
+                    .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).build();
+                a.requestAudioFocus(focus);
+            } else a.requestAudioFocus(lost, AudioManager.STREAM_VOICE_CALL, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
+            devs = new AudioDeviceCallback() {
+                @Override public void onAudioDevicesAdded(AudioDeviceInfo[] d) { tell(); }
+                @Override public void onAudioDevicesRemoved(AudioDeviceInfo[] d) { tell(); }
+                private void tell() { if (talking) js("window.talkDev && window.talkDev(" + earphones() + ")"); }
+            };
+            a.registerAudioDeviceCallback(devs, null);
+        } else {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            if (Build.VERSION.SDK_INT >= 26) { if (focus != null) a.abandonAudioFocusRequest(focus); focus = null; } else a.abandonAudioFocus(lost);
+            if (devs != null) a.unregisterAudioDeviceCallback(devs); devs = null;
+        }
     }
 
     @Override
@@ -228,10 +337,56 @@ public class MainActivity extends Activity {
     protected void onResume() { super.onResume(); web.onResume(); }
 
     @Override
-    protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    protected void onDestroy() { setTalk(false); if (ear != null) ear.stop(); web.destroy(); super.onDestroy(); }
 
     /** 웹 화면에서 부르는 기기 기능 */
     private class Bridge {
+        /** 실시간 대화의 시작과 끝 */
+        @JavascriptInterface
+        public void talk(final boolean on) { runOnUiThread(new Runnable() { @Override public void run() { setTalk(on); } }); }
+
+        /** 학습에서 말할 때 기기 안의 음성 인식기에 소리를 함께 보낸다(안드로이드 13부터). 소리는 이 기기 밖으로 나가지 않는다. */
+        @JavascriptInterface
+        public void earStart(final String id, final String loc) { runOnUiThread(new Runnable() { @Override public void run() { if (ear == null) ear = new Ear(MainActivity.this, web); ear.start(id, loc); } }); }
+        @JavascriptInterface
+        public void earPcm(String id, String b64) { Ear e = ear; if (e != null) e.push(id, b64); }
+        @JavascriptInterface
+        public void earEnd(final String id, final boolean drop) { runOnUiThread(new Runnable() { @Override public void run() { if (ear != null) ear.end(id, drop); } }); }
+        /** 이 언어를 기기 안에서 알아들을 수 있는지: ok 됨 · get 받으면 됨 · no 안 됨 */
+        @JavascriptInterface
+        public void earState(final String loc) { runOnUiThread(new Runnable() { @Override public void run() { if (ear == null) ear = new Ear(MainActivity.this, web); ear.state(loc); } }); }
+        /** 사용자가 단추를 눌렀을 때만 기기의 인식 자료를 내려받는다. */
+        @JavascriptInterface
+        public void earGet(final String loc) { runOnUiThread(new Runnable() { @Override public void run() { if (ear != null) ear.get(loc); } }); }
+
+        /** 이 기기에 구글 계정 기능이 있는지 */
+        @JavascriptInterface
+        public boolean gaHas() {
+            for (android.accounts.AuthenticatorDescription d : AccountManager.get(MainActivity.this).getAuthenticatorTypes()) if (GA_TYPE.equals(d.type)) return true;
+            return false;
+        }
+        @JavascriptInterface
+        public void gaPick() {
+            runOnUiThread(new Runnable() { @Override public void run() {
+                try { startActivityForResult(AccountManager.newChooseAccountIntent(null, null, new String[]{GA_TYPE}, null, null, null, null), REQ_GOOGLE); }
+                catch (Exception e) { gaSend(true, "", null, "cancel"); }
+            } });
+        }
+        @JavascriptInterface
+        public void gaToken(final String acc, final String bad) { runOnUiThread(new Runnable() { @Override public void run() { MainActivity.this.gaToken(acc, bad, false); } }); }
+
+        @JavascriptInterface
+        public boolean headset() { return earphones(); }
+
+        /** 블루투스 이어폰이 연결되어 있는데 허락이 없으면 묻는다. 물었으면 true(끝나면 btDone을 부른다). 한 번 거절하면 다시 묻지 않는다. */
+        @JavascriptInterface
+        public boolean btAsk() {
+            if (btOk() || !hasDevice(2) || getPreferences(MODE_PRIVATE).getBoolean("btAsked", false)) return false;
+            getPreferences(MODE_PRIVATE).edit().putBoolean("btAsked", true).apply();
+            runOnUiThread(new Runnable() { @Override public void run() { requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, REQ_BT); } });
+            return true;
+        }
+
         @JavascriptInterface
         public void copy(String text) {
             ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);

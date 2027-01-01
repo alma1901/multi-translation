@@ -6,6 +6,57 @@ import Carbon
 import ServiceManagement
 import ApplicationServices
 import UserNotifications
+import Speech
+import AVFoundation
+import Network
+
+// 구글 계정 연결: 로그인은 기본 브라우저에서 하고, 끝나면 이 컴퓨터 안의 임시 주소(127.0.0.1)로 답을 받는다.
+// 바깥에서는 들어올 수 없고, 답을 받거나 5분이 지나면 닫는다. 답이 맞는지는 화면(state)이 확인한다.
+final class GoogleBack {
+    private var li: NWListener?, n = 0
+    private let run: (String, Bool) -> Void
+    init(_ run: @escaping (String, Bool) -> Void) { self.run = run }
+    func stop() { n += 1; li?.cancel(); li = nil }
+    func start(_ url: String, ok: String, no: String) {
+        stop(); let me = n
+        guard url.hasPrefix("https://accounts.google.com/"), url.contains("redirect_uri=__R__") else { return }
+        let p = NWParameters.tcp; p.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
+        guard let l = try? NWListener(using: p) else { run("window.gaFail && gaFail('net')", false); return }
+        li = l
+        l.stateUpdateHandler = { [weak self, weak l] st in
+            guard let s = self, s.n == me else { return }
+            if case .failed = st { s.stop(); s.run("window.gaFail && gaFail('net')", false) }
+            guard case .ready = st, let port = l?.port?.rawValue else { return }
+            let r = "http://127.0.0.1:\(port)"
+            if let u = URL(string: url.replacingOccurrences(of: "__R__", with: "http%3A%2F%2F127.0.0.1%3A\(port)")) { NSWorkspace.shared.open(u) }
+            l?.newConnectionHandler = { [weak s] c in s?.take(c, me, r, ok, no) }
+        }
+        l.newConnectionHandler = { $0.cancel() }
+        l.start(queue: .main)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 300) { [weak self] in guard let s = self, s.n == me else { return }; s.stop(); s.run("window.gaFail && gaFail('cancel')", false) }
+    }
+    private func take(_ c: NWConnection, _ me: Int, _ red: String, _ ok: String, _ no: String) {
+        c.start(queue: .main)
+        var buf = Data()
+        func more() {
+            c.receive(minimumIncompleteLength: 1, maximumLength: 16384) { [weak self] d, _, end, err in
+                if let d = d { buf.append(d) }
+                let t = String(decoding: buf, as: UTF8.self)
+                guard t.contains("\r\n\r\n") else { if end || err != nil || buf.count > 65536 { c.cancel() } else { more() }; return }
+                let w = t.prefix { $0 != "\r\n" }.split(separator: " "), path = w.count > 1 && w[0] == "GET" ? String(w[1]) : ""
+                let q = path.hasPrefix("/?") ? String(path.dropFirst(2)) : "", hit = q.contains("state=") && (q.contains("code=") || q.contains("error="))
+                let msg = (q.contains("error=") ? no : ok).replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
+                let body = hit ? "<!doctype html><meta charset=utf-8><meta name=viewport content=\"width=device-width\"><title>Multi_Tran</title><body style=\"font:18px/1.6 system-ui;text-align:center;padding:15vh 24px\"><h1>Multi_Tran</h1><p>\(msg)</p>" : ""
+                let head = "HTTP/1.1 \(hit ? "200 OK" : "404 Not Found")\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: \(body.utf8.count)\r\nReferrer-Policy: no-referrer\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n"
+                c.send(content: Data((head + body).utf8), completion: .contentProcessed { _ in c.cancel() })
+                guard hit, let s = self, s.n == me, let a = try? JSONSerialization.data(withJSONObject: [q, red]), let js = String(data: a, encoding: .utf8) else { return }
+                s.run("window.gaBack && gaBack(...\(js))", true)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { if s.n == me { s.stop() } }
+            }
+        }
+        more()
+    }
+}
 
 let D = UserDefaults.standard
 D.register(defaults: [
@@ -17,6 +68,48 @@ D.register(defaults: [
     "popupPrefs": "",
     "selButton": true,           // 글을 선택하면 작은 '번역' 단추
 ])
+
+// MARK: - 학습에서 말할 때 기기의 음성 인식 (소리는 이 Mac 밖으로 나가지 않는다: 기기 안에서만 인식)
+final class Ear {
+    private let js: (String) -> Void
+    private var id = "", rec: SFSpeechRecognizer?, req: SFSpeechAudioBufferRecognitionRequest?, task: SFSpeechRecognitionTask?
+    private let fmt = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16000, channels: 1, interleaved: false)!
+    init(_ f: @escaping (String) -> Void) { js = f }
+    private func q(_ t: String) -> String { String(data: try! JSONSerialization.data(withJSONObject: [t]), encoding: .utf8)! + "[0]" }
+    private func fail(_ i: String, _ stay: Bool) { js("window.earFail && earFail(\(q(i)), '', \(stay))") }
+    func take(_ v: String, id i: String, loc: String, b64: String) {
+        switch v {
+        case "start": start(i, loc)
+        case "pcm": guard i == id, let r = req, let d = Data(base64Encoded: b64) else { return }; push(d, r)
+        case "end": if i == id { req?.endAudio() }
+        default: if i == id { stop() }
+        }
+    }
+    private func stop() { task?.cancel(); task = nil; req = nil; id = "" }
+    private func start(_ i: String, _ loc: String) {
+        stop()
+        switch SFSpeechRecognizer.authorizationStatus() {
+        case .authorized: break
+        case .notDetermined: SFSpeechRecognizer.requestAuthorization { _ in }; fail(i, false); return   // 허락은 사용자가 고른다. 이번에는 지금까지처럼 AI가 듣는다
+        default: fail(i, true); return
+        }
+        // 고른 지역의 영어가 기기에 없으면 기기에 있는 영어로 듣는다
+        let R = ([loc] + (loc.hasPrefix("en") ? ["en-US", "en-GB", "en-AU"] : [])).lazy.compactMap { SFSpeechRecognizer(locale: Locale(identifier: $0)) }
+        guard let r = R.first(where: { $0.supportsOnDeviceRecognition && $0.isAvailable }) else { fail(i, true); return }
+        let b = SFSpeechAudioBufferRecognitionRequest(); b.requiresOnDeviceRecognition = true; b.shouldReportPartialResults = true; b.taskHint = .dictation
+        id = i; rec = r; req = b
+        task = r.recognitionTask(with: b) { [weak self] res, err in DispatchQueue.main.async {
+            guard let s = self, s.id == i else { return }
+            if let t = res { s.js("window.earText && earText(\(s.q(i)), \(s.q(t.bestTranscription.formattedString)), \(t.isFinal))"); if t.isFinal { s.stop() } } else if err != nil { s.fail(i, false); s.stop() }
+        } }
+    }
+    private func push(_ d: Data, _ r: SFSpeechAudioBufferRecognitionRequest) {
+        let n = d.count / 2; guard n > 0, let b = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: AVAudioFrameCount(n)) else { return }
+        b.frameLength = AVAudioFrameCount(n); let o = b.floatChannelData![0]
+        d.withUnsafeBytes { p in let x = p.bindMemory(to: Int16.self); for k in 0..<n { o[k] = Float(Int16(littleEndian: x[k])) / 32768 } }
+        r.append(b)
+    }
+}
 
 // MARK: - 화면 언어 (전체 화면에서 고른 언어를 따른다. 처음에는 영어. 문구 표: Strings.swift)
 func curUI() -> String { let u = D.string(forKey: "uiLang") ?? ""; return UI_LANGS.contains(u) ? u : "en" }
@@ -354,7 +447,10 @@ final class MainWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
         case "ui": onUI?(v)
         case "copy": onCopy?(v)
         case "dueNow": onDueNow?()
+        case "oauth": back.start(v, ok: (m["ok"] as? String) ?? "", no: (m["no"] as? String) ?? "")
+        case "oauthStop": back.stop()
         case "remAsk": askNotify()
+        case "ear": ear.take(v, id: (m["id"] as? String) ?? "", loc: (m["loc"] as? String) ?? "", b64: (m["b"] as? String) ?? "")
         case "save": save(name: (m["name"] as? String) ?? "Multi_Tran_backup.json", text: v)
         default: break
         }
@@ -376,7 +472,12 @@ final class MainWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
     }
     func setUI(_ l: String) { if loaded { web?.evaluateJavaScript("typeof setUI === 'function' && UI !== '\(l)' && setUI('\(l)')") } }
     var web: WKWebView?
-    var loaded = false, pending: String?, study = false
+    var loaded = false, pending: String?, study = false, lesson = false
+    lazy var back = GoogleBack { [weak self] js, done in
+        self?.web?.evaluateJavaScript(js)
+        if done { NSApp.activate(ignoringOtherApps: true); self?.win?.makeKeyAndOrderFront(nil) }
+    }
+    lazy var ear = Ear { [weak self] js in self?.web?.evaluateJavaScript(js) }
     // 창을 띄우지 않고 화면만 미리 만들어 둔다: '열기'를 누르면 기다림 없이 나온다
     func prepare() {
         if win == nil {
@@ -385,6 +486,7 @@ final class MainWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
             if let u = D.string(forKey: "uiLang"), UI_LANGS.contains(u) {
                 cfg.userContentController.addUserScript(WKUserScript(source: "window.MT_UI = '\(u)';", injectionTime: .atDocumentStart, forMainFrameOnly: true))
             }
+            cfg.userContentController.addUserScript(WKUserScript(source: "window.MT_EAR = true; window.MT_GA = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
             cfg.userContentController.add(self, name: "mt")
             let w = WKWebView(frame: NSRect(x: 0, y: 0, width: 1000, height: 820), configuration: cfg)
             w.navigationDelegate = self; w.uiDelegate = self
@@ -398,7 +500,8 @@ final class MainWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
         }
     }
     func openStudy() { study = true; open(text: nil); goStudy() }
-    func goStudy() { if loaded && study { study = false; web?.evaluateJavaScript("window.openStudy && openStudy('today')") } }
+    func openLesson() { study = true; lesson = true; open(text: nil); goStudy() }   // 오늘의 수업을 바로 시작한다
+    func goStudy() { if loaded && study { study = false; web?.evaluateJavaScript(lesson ? "window.openLesson && openLesson()" : "window.openStudy && openStudy('today')"); lesson = false } }
     func open(text: String?) {
         prepare()
         NSApp.activate(ignoringOtherApps: true)
@@ -609,6 +712,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUserNotifica
         mtLog("시작: 손쉬운 사용 권한 \(AXIsProcessTrusted() ? "있음" : "없음")")
         let args = CommandLine.arguments
         if let i = args.firstIndex(of: "--selftest"), i + 2 < args.count { selftest(text: args[i + 1], out: args[i + 2]); return }
+        if let i = args.firstIndex(of: "--convtest"), i + 1 < args.count { convtest(out: args[i + 1], wav: i + 2 < args.count ? args[i + 2] : nil); return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 12) { [weak self] in self?.main.prepare() }
         if !D.bool(forKey: "welcomed") { D.set(true, forKey: "welcomed"); welcome() }
     }
@@ -618,7 +722,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUserNotifica
     func showDue(_ m: [String: Any]) {
         due = ((m["n"] as? Int) ?? 0, (m["menu"] as? String) ?? "")
         paintDue()
-        guard let h = m["h"] as? Int, h >= 0, due.n > 0, Calendar.current.component(.hour, from: Date()) >= h, !CommandLine.arguments.contains("--selftest") else { return }
+        guard let h = m["h"] as? Int, h >= 0, due.n > 0, Calendar.current.component(.hour, from: Date()) >= h, !CommandLine.arguments.contains("--selftest"), !CommandLine.arguments.contains("--convtest") else { return }
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; let today = f.string(from: Date())
         if D.string(forKey: "dueDay") == today { return }
         let c = UNMutableNotificationContent(); c.title = (m["title"] as? String) ?? "Multi_Tran"; c.body = (m["text"] as? String) ?? ""
@@ -634,6 +738,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUserNotifica
         dueItem?.title = "🎓 " + due.menu; dueItem?.isHidden = due.menu.isEmpty
     }
     @objc func openStudy() { main.openStudy() }
+    @objc func openLesson() { main.openLesson() }
     func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) { DispatchQueue.main.async { self.main.openStudy() }; done() }
     func userNotificationCenter(_ c: UNUserNotificationCenter, willPresent n: UNNotification, withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) { done([.banner, .sound]) }
 
@@ -648,6 +753,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUserNotifica
         let m = NSMenu()
         m.addItem(withTitle: T("n_mClip"), action: #selector(translateClipboard), keyEquivalent: "")
         m.addItem(withTitle: T("n_mOpen"), action: #selector(openMain), keyEquivalent: "")
+        m.addItem(withTitle: "🚀 " + T("n_mLes"), action: #selector(openLesson), keyEquivalent: "")
         dueItem = m.addItem(withTitle: "🎓", action: #selector(openStudy), keyEquivalent: "")
         m.addItem(.separator())
         selItem = m.addItem(withTitle: T("n_mSel"), action: #selector(toggleSelMenu), keyEquivalent: "")
@@ -860,6 +966,34 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUserNotifica
     @objc func translateService(_ pb: NSPasteboard, userData: String?, error: AutoreleasingUnsafeMutablePointer<NSString>) {
         let t = pb.string(forType: .string) ?? ""
         DispatchQueue.main.async { self.popup.show(t) }
+    }
+
+    // 회화 점검: 마이크를 켜지 않고, 이 앱이 녹음한 소리를 WAV로 바꾸는지 본다. 소리 파일을 주면 저장된 키로 실제 호출도 한 번씩 해 본다(키는 읽거나 적지 않는다)
+    func convtest(out: String, wav: String?) {
+        main.prepare()
+        let b64 = wav.flatMap { FileManager.default.contents(atPath: $0) }?.base64EncodedString() ?? ""
+        let code = """
+        const R = {ver: APP_VERSION, secure: isSecureContext, mic: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), rec: typeof MediaRecorder, key: !!store.get('gemini_key')}, sl = ms => new Promise(r => setTimeout(r, ms));
+        try { const c = new AudioContext(); await c.resume(); R.ctx = c.state; const o = c.createOscillator(), g = c.createGain(), d = c.createMediaStreamDestination(); g.gain.value = 0.3; o.connect(g).connect(d); o.start(); const ch = [], m = new MediaRecorder(d.stream); m.ondataavailable = e => ch.push(e.data); const end = new Promise(r => { m.onstop = r; }); m.start(); await sl(1500); m.stop(); await end; R.type = m.mimeType; const w = await cvWav(new Blob(ch, {type: m.mimeType})); R.wav = [w.mime, +w.sec.toFixed(2), w.loud]; c.close(); } catch (e) { R.recErr = String(e); }
+        if (b64 && R.key) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+          const clip = await cvWav(new Blob([u], {type: 'audio/wav'})); R.clip = [clip.sec, clip.loud];
+          const run = async (n, f) => { const t = performance.now(); try { R[n] = await f(); } catch (e) { R[n] = 'ERR ' + e.kind + ' ' + cvErr(e); } R[n + '_ms'] = Math.round(performance.now() - t); R[n + '_model'] = cvLast; };
+          store.set = () => {}; cvKeep = () => false; ST.tab = 'cards'; ST.known = 'ko'; const real = speak; speak = async () => {}; // 기록에 남기지 않는다
+          const fix = (l, text) => run(l + ':' + text, async () => { ST.lang = l; cvS = cvNew(); await cvFix({text}); if (cvS.err) throw cvS.err; const i = cvS.it; return {ok: i.ok, best: i.best, k: i.k, note: i.note, list: i.list, vary: i.vary}; });
+          await fix('ky', 'Мен кечээ базарга барам.');
+          const tt = (l, q, text) => run(l + ' talk:' + text, async () => { ST.lang = l; cvS = cvNew(); cvAll(l).talk = {t: 'x', ctx: CV_TP[0], msgs: [{r: 'a', x: CV_L[l].op[q]}], at: 1}; await cvTurn({text}); if (cvS.err) throw cvS.err; return cvAll(l).talk.msgs.slice(1); });
+          await tt('ky', 0, 'Мен бүгүн дос менен базарга барам жана мөмө сатып алдым.'); await tt('ky', 0, 'Жакшы өттү, рахмат. Мен үйдө болдум.'); await tt('ky', 3, 'Мен азыр китеп которуп жатамын, бирок убакыт аз.'); await tt('ru', 0, 'Сегодня я ходил в парк с моя сестра.');
+          await run('talk', async () => { ST.lang = 'en'; cvS = cvNew(); cvAll('en').talk = {t: 'x', ctx: CV_TP[3], msgs: [{r: 'a', x: CV_L.en.op[3]}], at: 1}; let first = 0; const t = performance.now(); speak = async () => { first = first || Math.round(performance.now() - t); }; cvS.v = 'talk'; await cvTurn({clip}); if (cvS.err) throw cvS.err; return {firstReplyMs: first, msgs: cvAll('en').talk.msgs.slice(1)}; });
+          speak = real; await run('voice_ky', async () => { cvS = null; const n = {hidden: true, textContent: ''}; gvLast = null; await speak('Саламатсызбы!', 'ky', document.createElement('button'), {gem: true, auto: true, note: n}); return {ms: gvLast && gvLast.ms, note: n.textContent}; }); }
+        return JSON.stringify(R, null, 1);
+        """
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+            guard let w = self.main.web else { try? "no web".write(toFile: out, atomically: true, encoding: .utf8); NSApp.terminate(nil); return }
+            w.callAsyncJavaScript(code, arguments: ["b64": b64], in: nil, in: .page) { r in
+                let t: String; switch r { case .success(let v): t = "\(v)"; case .failure(let e): t = "FAIL \(e)" }
+                try? t.write(toFile: out, atomically: true, encoding: .utf8); NSApp.terminate(nil)
+            }
+        }
     }
 
     // 자체 점검: 팝업을 띄워 번역 결과와 음성 재생 가능 여부를 파일로 남기고 끝낸다

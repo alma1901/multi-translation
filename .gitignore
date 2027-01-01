@@ -16,6 +16,10 @@ winapp/obj/
 winapp/bin/
 android/build/
 
+# 구글 연결 번호 (올리지 않는다). 공유용/·webapp/ 은 번호를 뺀 것만 올리고, 번호를 넣은 것은 zip 으로만 만든다
+google/
+github_release/
+
 # 시험·잡파일
 _pt.html
 .DS_Store

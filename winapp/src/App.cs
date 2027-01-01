@@ -137,6 +137,7 @@ namespace MultiTran
             var m = new ContextMenuStrip { Font = L.UiFont() };
             m.Items.Add(L.T("n_mClip"), null, (s, e) => popup.ShowText(ClipText.Read()));
             m.Items.Add(L.T("n_mOpen"), null, (s, e) => main.Open(null));
+            m.Items.Add("🚀 " + L.T("n_mLes"), null, (s, e) => main.OpenLesson());
             dueItem = new ToolStripMenuItem("🎓 " + dueMenu, null, (s, e) => main.OpenStudy()) { Visible = dueMenu != "" };
             m.Items.Add(dueItem);
             m.Items.Add(new ToolStripSeparator());

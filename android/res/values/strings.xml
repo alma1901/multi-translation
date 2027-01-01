@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Multi_Tran</string>
+    <string name="lesson">Today’s lesson</string>
     <color name="brand">#1F5F8B</color>
     <color name="page">#F6F4EF</color>
     <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">

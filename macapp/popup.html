@@ -334,7 +334,7 @@ function sayMac(text, v, token) {
   });
 }
 // Google 번역 음성이 없는 언어(2026-12 확인): 기기 음성 → 가까운 언어 음성으로 비슷하게 읽는다(전체 화면과 같은 규칙)
-const NO_GTTS = new Set(['ky','kk','uz','tg','mn','az','tt','tk','ba','cv','ug','ps','yo','ka','hy']);
+const GTTS = new Set('af sq am ar eu bn bs bg yue ca zh zh-CN zh-TW hr cs da nl en et tl fil fi fr gl de el gu ha iw he hi hu is id it ja jw jv kn km ko la lv lt ms ml mr my ne no pl pt pa ro ru sr si sk es su sw sv ta te th tr uk ur vi cy'.split(' ')), NO_GTTS = {has: b => !GTTS.has(b)}; // Google 무료 음성이 실제로 나오는 언어(249개를 하나씩 확인, 2027-01)
 const TTS_NEAR = {ky:['kk','ru'], kk:['ky','ru'], tt:['ba','ru'], ba:['tt','ru'], cv:['ru'], tg:['ru'], mn:['ru'], az:['tr'], tk:['tr'], uz:['tr']};
 const toRu = t => t.replace(/[өҩ]/g, 'о').replace(/[ӨҨ]/g, 'О').replace(/[үұ]/g, 'у').replace(/[ҮҰ]/g, 'У').replace(/ң/g, 'н').replace(/Ң/g, 'Н').replace(/[қҡ]/g, 'к').replace(/[ҚҠ]/g, 'К')
   .replace(/ғ/g, 'г').replace(/Ғ/g, 'Г').replace(/[әӘ]/g, m => m === 'ә' ? 'э' : 'Э').replace(/і/g, 'и').replace(/І/g, 'И').replace(/һ/g, 'х').replace(/Һ/g, 'Х')

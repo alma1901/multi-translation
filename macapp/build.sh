@@ -13,6 +13,7 @@ python3 $ROOT/tools/gen_strings.py
 python3 make_popup.py "$ROOT/index.html" popup.html "$APP/Contents/Resources/popup.html"
 # 2) 전체 Multi_Tran 화면
 cp $ROOT/index.html $APP/Contents/Resources/www/index.html
+python3 $ROOT/tools/google_client.py $APP/Contents/Resources/www/index.html desktop
 cp -R $ROOT/bible $APP/Contents/Resources/www/bible   # 성경 원어 낱말 자료
 for f in icon-192.png icon-512.png apple-touch-icon.png manifest.webmanifest; do cp $ROOT/$f $APP/Contents/Resources/www/ 2>/dev/null || true; done
 # 3) 아이콘
