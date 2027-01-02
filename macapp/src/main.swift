@@ -65,6 +65,9 @@ D.register(defaults: [
     "hotkeyOn": true,            // 사용자 지정 단축키
     "hotKeyCode": kVK_ANSI_T,    // 기본: ⌃⌥T
     "hotKeyMods": controlKey | optionKey,
+    "hotkey2On": true,           // 바로 학습 단축키
+    "hotKey2Code": kVK_ANSI_S,   // 기본: ⌃⌥S
+    "hotKey2Mods": controlKey | optionKey,
     "popupPrefs": "",
     "selButton": true,           // 글을 선택하면 작은 '번역' 단추
 ])
@@ -179,22 +182,28 @@ func carbonMods(_ f: NSEvent.ModifierFlags) -> Int {
 
 // MARK: - 전역 단축키 (Carbon: 권한 없이 등록된다)
 final class HotKey {
-    static var ref: EventHotKeyRef?
+    static var refs: [UInt32: EventHotKeyRef] = [:]
     static var handlerInstalled = false
-    static var action: (() -> Void)?
-    static func register(code: Int, mods: Int) {
-        unregister()
+    static var actions: [UInt32: () -> Void] = [:]   // 1 = 번역, 2 = 바로 학습
+    static func register(_ n: UInt32, code: Int, mods: Int) {
+        unregister(n)
         if !handlerInstalled {
             var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
-            InstallEventHandler(GetApplicationEventTarget(), { _, _, _ in
-                DispatchQueue.main.async { HotKey.action?() }; return noErr
+            InstallEventHandler(GetApplicationEventTarget(), { _, ev, _ in
+                var k = EventHotKeyID()
+                GetEventParameter(ev, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil, MemoryLayout<EventHotKeyID>.size, nil, &k)
+                let n = k.id
+                DispatchQueue.main.async { HotKey.actions[n]?() }; return noErr
             }, 1, &spec, nil, nil)
             handlerInstalled = true
         }
-        let id = EventHotKeyID(signature: OSType(0x4D545452), id: 1) // 'MTTR'
-        RegisterEventHotKey(UInt32(code), UInt32(mods), id, GetApplicationEventTarget(), 0, &ref)
+        let id = EventHotKeyID(signature: OSType(0x4D545452), id: n) // 'MTTR'
+        var ref: EventHotKeyRef?
+        let e = RegisterEventHotKey(UInt32(code), UInt32(mods), id, GetApplicationEventTarget(), 0, &ref)
+        if e == noErr, let r = ref { refs[n] = r } else { mtLog("단축키 \(n) 등록 실패: \(e)") }
     }
-    static func unregister() { if let r = ref { UnregisterEventHotKey(r); ref = nil } }
+    static func unregister(_ n: UInt32) { if let r = refs.removeValue(forKey: n) { UnregisterEventHotKey(r) } }
+    static func unregisterAll() { for n in Array(refs.keys) { unregister(n) } }
 }
 
 // MARK: - 글을 고르면 잠깐 뜨는 작은 '번역' 단추
@@ -449,8 +458,23 @@ final class MainWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
         case "dueNow": onDueNow?()
         case "oauth": back.start(v, ok: (m["ok"] as? String) ?? "", no: (m["no"] as? String) ?? "")
         case "oauthStop": back.stop()
+        case "oa": // ChatGPT API: 본인 키로 OpenAI에만 직접 묻는다(키는 적어 두지 않는다)
+            let id = (m["id"] as? String) ?? "", key = (m["k"] as? String) ?? ""
+            var rq = URLRequest(url: URL(string: "https://api.openai.com/v1/responses")!, timeoutInterval: 120)
+            rq.httpMethod = "POST"; rq.httpBody = Data(v.utf8); rq.setValue("Bearer " + key, forHTTPHeaderField: "Authorization"); rq.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            URLSession.shared.dataTask(with: rq) { [weak self] d, r, _ in
+                guard let a = try? JSONSerialization.data(withJSONObject: [id, (r as? HTTPURLResponse)?.statusCode ?? 0, String(decoding: d ?? Data(), as: UTF8.self)] as [Any]), let j = String(data: a, encoding: .utf8) else { return }
+                DispatchQueue.main.async { self?.web?.evaluateJavaScript("window.oaGot && oaGot(...\(j))") }
+            }.resume()
         case "remAsk": askNotify()
         case "ear": ear.take(v, id: (m["id"] as? String) ?? "", loc: (m["loc"] as? String) ?? "", b64: (m["b"] as? String) ?? "")
+        #if PLAN
+        case "cl": let id = (m["id"] as? String) ?? "", w = (m["w"] as? String) ?? "p", md = (m["m"] as? String) ?? "", sc = (m["s"] as? String) ?? ""
+            let back: (String) -> Void = { [weak self] r in
+            guard let a = try? JSONSerialization.data(withJSONObject: [id, r]), let j = String(data: a, encoding: .utf8) else { return }
+            DispatchQueue.main.async { self?.web?.evaluateJavaScript("window.clGot && clGot(...\(j))") } }
+            if w == "x" || w == "a" { plan.other(w, v, model: md, schema: sc, done: back) } else { plan.ask(v, model: md, schema: sc, done: back) }
+        #endif
         case "save": save(name: (m["name"] as? String) ?? "Multi_Tran_backup.json", text: v)
         default: break
         }
@@ -477,6 +501,9 @@ final class MainWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
         self?.web?.evaluateJavaScript(js)
         if done { NSApp.activate(ignoringOtherApps: true); self?.win?.makeKeyAndOrderFront(nil) }
     }
+    #if PLAN
+    let plan = Plan()
+    #endif
     lazy var ear = Ear { [weak self] js in self?.web?.evaluateJavaScript(js) }
     // 창을 띄우지 않고 화면만 미리 만들어 둔다: '열기'를 누르면 기다림 없이 나온다
     func prepare() {
@@ -486,7 +513,10 @@ final class MainWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
             if let u = D.string(forKey: "uiLang"), UI_LANGS.contains(u) {
                 cfg.userContentController.addUserScript(WKUserScript(source: "window.MT_UI = '\(u)';", injectionTime: .atDocumentStart, forMainFrameOnly: true))
             }
-            cfg.userContentController.addUserScript(WKUserScript(source: "window.MT_EAR = true; window.MT_GA = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+            cfg.userContentController.addUserScript(WKUserScript(source: "window.MT_EAR = true; window.MT_GA = true; window.MT_OA = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+            #if PLAN
+            cfg.userContentController.addUserScript(WKUserScript(source: "window.MT_CLP = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+            #endif
             cfg.userContentController.add(self, name: "mt")
             let w = WKWebView(frame: NSRect(x: 0, y: 0, width: 1000, height: 820), configuration: cfg)
             w.navigationDelegate = self; w.uiDelegate = self
@@ -535,24 +565,30 @@ final class MainWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
 
 // MARK: - 설정 창
 final class KeyRecorder: NSButton {
+    var key = "hotKey" { didSet { code = D.integer(forKey: key + "Code"); mods = D.integer(forKey: key + "Mods") } }   // 바로 학습은 "hotKey2"
     var code = D.integer(forKey: "hotKeyCode"), mods = D.integer(forKey: "hotKeyMods")
     var monitor: Any?
+    static weak var now: KeyRecorder?
     var onChange: (() -> Void)?
     func refresh() { title = comboName(code, mods) }
     func start() {
+        if monitor != nil { return }
+        KeyRecorder.now?.stop(); KeyRecorder.now = self   // 한 번에 하나만 받는다
         title = T("n_rec")
-        HotKey.unregister()
+        HotKey.unregisterAll()
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] e in
             guard let s = self else { return e }
             let m = carbonMods(e.modifierFlags.intersection(.deviceIndependentFlagsMask))
             if Int(e.keyCode) == kVK_Escape && m == 0 { s.stop(); return nil }
             if m == 0 || m == shiftKey { NSSound.beep(); return nil } // ⌃·⌥·⌘ 중 하나는 꼭 들어가야 한다
+            let o = s.key == "hotKey" ? "hotKey2" : "hotKey"   // 두 단축키가 같아지지 않게 한다
+            if Int(e.keyCode) == D.integer(forKey: o + "Code") && m == D.integer(forKey: o + "Mods") { NSSound.beep(); return nil }
             s.code = Int(e.keyCode); s.mods = m
-            D.set(s.code, forKey: "hotKeyCode"); D.set(s.mods, forKey: "hotKeyMods")
+            D.set(s.code, forKey: s.key + "Code"); D.set(s.mods, forKey: s.key + "Mods")
             s.stop(); return nil
         }
     }
-    func stop() { if let m = monitor { NSEvent.removeMonitor(m); monitor = nil }; refresh(); onChange?() }
+    func stop() { if let m = monitor { NSEvent.removeMonitor(m); monitor = nil; if KeyRecorder.now === self { KeyRecorder.now = nil } }; refresh(); onChange?() }
 }
 
 final class Settings: NSObject {
@@ -616,6 +652,12 @@ final class Settings: NSObject {
         rec.target = self; rec.action = #selector(record(_:)); rec.onChange = { [weak self] in self?.onChange?() }
         st.addArrangedSubview(row([hk, rec, NSTextField(labelWithString: T("m_hkClick"))]))
         st.addArrangedSubview(note(T("m_hkNote")))
+        let hk2 = NSButton(checkboxWithTitle: T("n_hk2"), target: self, action: #selector(toggleHot2(_:)))
+        hk2.state = D.bool(forKey: "hotkey2On") ? .on : .off
+        let rec2 = KeyRecorder(title: "", target: nil, action: nil); rec2.key = "hotKey2"; rec2.bezelStyle = .rounded; rec2.refresh()
+        rec2.target = self; rec2.action = #selector(record(_:)); rec2.onChange = { [weak self] in self?.onChange?() }
+        st.addArrangedSubview(row([hk2, rec2, NSTextField(labelWithString: T("m_hkClick"))]))
+        st.addArrangedSubview(note(T("n_hk2Note")))
         st.addArrangedSubview(axLabel)
         st.addArrangedSubview(row([NSButton(title: T("m_openAX"), target: self, action: #selector(openAX)),
                                    NSButton(title: T("m_recheck"), target: self, action: #selector(recheck))]))
@@ -653,6 +695,7 @@ final class Settings: NSObject {
     @objc func resetSize() { onResetSize?() }
     @objc func setInterval(_ p: NSPopUpButton) { if let v = p.selectedItem?.representedObject as? Double { D.set(v, forKey: "doubleInterval") } }
     @objc func toggleHot(_ b: NSButton) { D.set(b.state == .on, forKey: "hotkeyOn"); onChange?() }
+    @objc func toggleHot2(_ b: NSButton) { D.set(b.state == .on, forKey: "hotkey2On"); onChange?() }
     @objc func record(_ b: KeyRecorder) { b.start() }
     @objc func openAX() { Settings.requestAX(); updateAX() }
     static func requestAX() {
@@ -696,7 +739,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUserNotifica
         settings.onChange = { [weak self] in self?.applyHotKey() }
         settings.onTheme = { [weak self] t in self?.popup.setTheme(t) }
         settings.onResetSize = { [weak self] in self?.popup.resetSize() }
-        HotKey.action = { [weak self] in self?.hotkeyPressed() }
+        HotKey.actions = [1: { [weak self] in self?.hotkeyPressed() }, 2: { [weak self] in self?.studyPressed() }]
         applyHotKey()
         NSApp.servicesProvider = self
         NSUpdateDynamicServices()
@@ -712,6 +755,9 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUserNotifica
         mtLog("시작: 손쉬운 사용 권한 \(AXIsProcessTrusted() ? "있음" : "없음")")
         let args = CommandLine.arguments
         if let i = args.firstIndex(of: "--selftest"), i + 2 < args.count { selftest(text: args[i + 1], out: args[i + 2]); return }
+        #if PLAN
+        if let i = args.firstIndex(of: "--plantest"), i + 1 < args.count { plantest(out: args[i + 1]); return }
+        #endif
         if let i = args.firstIndex(of: "--convtest"), i + 1 < args.count { convtest(out: args[i + 1], wav: i + 2 < args.count ? args[i + 2] : nil); return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 12) { [weak self] in self?.main.prepare() }
         if !D.bool(forKey: "welcomed") { D.set(true, forKey: "welcomed"); welcome() }
@@ -789,8 +835,10 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUserNotifica
         NSApp.mainMenu = mm
     }
     func applyHotKey() {
-        if D.bool(forKey: "hotkeyOn") { HotKey.register(code: D.integer(forKey: "hotKeyCode"), mods: D.integer(forKey: "hotKeyMods")) }
-        else { HotKey.unregister() }
+        for (n, on, k) in [(UInt32(1), "hotkeyOn", "hotKey"), (UInt32(2), "hotkey2On", "hotKey2")] {
+            if D.bool(forKey: on) { HotKey.register(n, code: D.integer(forKey: k + "Code"), mods: D.integer(forKey: k + "Mods")) }
+            else { HotKey.unregister(n) }
+        }
     }
 
     // MARK: 클립보드·키 감시
@@ -925,6 +973,17 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUserNotifica
             popup.show(clipText() ?? "")
         }
     }
+    // 바로 학습 단축키: 작은 창 없이 본 창의 학습 화면으로 간다. 앞에 붙인 U+2063이 "바로 학습" 표시다
+    func studyPressed() {
+        mtLog("바로 학습 단축키 누름")
+        func go(_ t: String?) {
+            let s = (t ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            if s.isEmpty { main.openStudy() } else { main.open(text: "\u{2063}" + s) }
+        }
+        guard AXIsProcessTrusted() else { go(clipText()); return }
+        if let s = axSelectedText(), !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { go(s); return }
+        copySelection { go($0) }
+    }
     func axSelectedText() -> String? {
         guard AXIsProcessTrusted() else { return nil }
         let sys = AXUIElementCreateSystemWide()
@@ -969,6 +1028,40 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUserNotifica
     }
 
     // 회화 점검: 마이크를 켜지 않고, 이 앱이 녹음한 소리를 WAV로 바꾸는지 본다. 소리 파일을 주면 저장된 키로 실제 호출도 한 번씩 해 본다(키는 읽거나 적지 않는다)
+    #if PLAN
+    // 자체 점검: 내 Claude 플랜과 Claude API 연결이 이 앱 안에서 되는지 본다(저장된 설정은 바꾸지 않는다. API는 가짜 키로 거절 답이 읽히는지만 본다)
+    func plantest(out: String) {
+        main.prepare()
+        let code = """
+        const R = {ver: APP_VERSION, clp: !!window.MT_CLP, sel: aiSel(), claudeKey: !!gvLS.get('claude_key')}, G = gvLS.get, S = cvO({ok: {type: 'boolean'}}), run = async (n, w) => { gvLS.get = k => k === 'ai_w' ? w : k === 'claude_key' ? 'sk-ant-not-a-key' : k === 'gpt_key' ? 'sk-not-a-key' : k === 'ai_m' ? 'claude-haiku-5-5' : G.call(gvLS, k); const t = Date.now(); try { R[n] = JSON.stringify(await aiAsk('Reply with ok set to true.', S)); } catch (e) { R[n] = e.kind + ': ' + cvErr(e); } R[n + '_ms'] = Date.now() - t; };
+        for (const [n, w] of [['plan', 'p'], ['chatgpt', 'x'], ['antigravity', 'a'], ['api', 'c'], ['openai', 'o']]) await run(n, w);
+        if (full) { store.set = () => {}; gvLS.set = () => {}; localStorage.__proto__.setItem = () => {}; cvKeep = () => false; speak = async () => {}; ST.known = 'ko'; ST.tab = 'cards'; // 기록에 남기지 않는다
+          const go = async (n, m, f, w = 'p') => { gvLS.get = k => k === 'ai_w' ? w : k === 'ai_m' ? m : k === 'gemini_key' ? '' : G.call(gvLS, k); const t = Date.now(); try { R[n] = await f(); } catch (e) { R[n] = 'ERR ' + e.kind + ' ' + cvErr(e); } R[n + '_ms'] = Date.now() - t; };
+          const fix = (l, x) => async () => { ST.lang = l; const s = cvS = cvNew(); await cvFix({text: x}); if (s.err) throw s.err; const i = s.it; return {ok: i.ok, best: i.best, k: i.k, note: i.note, list: i.list, vary: i.vary}; };
+          const talk = (l, x) => async () => { ST.lang = l; const s = cvS = cvNew(); cvAll(l).talk = {t: 'x', ctx: CV_TP[0], msgs: [{r: 'a', x: CV_L[l].op[0]}], at: 1}; await cvTurn({text: x}); if (s.err) throw s.err; return cvAll(l).talk.msgs.slice(1); };
+          if (full === 3) { FC.put = () => {}; // 번역 화면의 어법 점검과 학습에 서로 다른 AI를 고른 때(가짜 문장)
+            for (const [w, s] of [['x', 'p'], ['p', 'a'], ['a', 'x'], ['f', 'p'], ['', 'p']]) { gvLS.get = k => k === 'ai_t' ? w : k === 'ai_w' ? s : k === 'ai_m' ? 'claude-haiku-5-5' : G.call(gvLS, k); for (const [l, x] of w === 'x' ? [['en', 'Yesterday I go to market.'], ['ky', 'Мен кечээ базарга барам.']] : [w ? ['en', 'She do not likes tea.'] : ['ky', 'Мен кечээ базарга барам.']]) { const t = Date.now(); await preflight(x, l, ++runId); R['pre_' + (w || 'auto') + '_study_' + s + '_' + l] = $('pre').innerText.replace(/\\s+/g, ' ') + ' (' + (Date.now() - t) + 'ms)'; } if (w === 'x' || w === 'p') { const r = await aiAsk('Reply with ok set to true.', S); R['study_' + s] = [aiNm(), JSON.stringify(r)]; } }
+            setOpen(); R.opts = [...$('setB').querySelector('[data-k=ai_w]').options].map(o => o.value + ':' + o.text); setShut(); gvLS.get = G; return JSON.stringify(R, null, 1); }
+          if (full === 5) { // 귀·입 훈련: 하나 바꿔 말하기(지어낸 문장). 기록은 남기지 않는다
+            const Q5 = {en: [['I would like a cup of coffee, please.', '커피 한 잔 주세요.'], ['Where is the nearest bus stop?', '가장 가까운 버스 정류장이 어디예요?'], ['She usually walks to school in the morning.', '그녀는 보통 아침에 걸어서 학교에 가요.']], ru: [['Я хочу купить билет на поезд.', '나는 기차표를 사고 싶어요.'], ['Завтра мы поедем в город.', '우리는 내일 시내에 갈 거예요.'], ['Мой брат работает в больнице.', '제 형은 병원에서 일해요.']], ky: [['Мен күн сайын эртең менен чай ичем.', '나는 매일 아침 차를 마셔요.'], ['Базарга кантип барса болот?', '시장에 어떻게 가요?'], ['Биз эртең тоого барабыз.', '우리는 내일 산에 가요.']]};
+            const SG = store.get; store.get = k => k === 'cvset' ? JSON.stringify({...JSON.parse(SG.call(store, k) || '{}'), okc: 1, oka: 1, oko: 1, ok: 1}) : SG.call(store, k); // 이 점검 동안만. 저장하지 않는다
+            for (const w of ['p', 'x', 'a']) await go('vary_' + w, '', async () => { const A = await Promise.all(Object.keys(Q5).map(async l => { const g = {l, kn: 'ko', on: 1, I: Q5[l].map(([x, k]) => ({x, k}))}; await glVary(g); return g.I.map(v => v.x + ' → ' + (v.va ? v.va.x + ' = ' + v.va.k : '-')); })); return [zrKey(), ...A.flat()]; }, w); store.get = SG; gvLS.get = G;
+            return JSON.stringify(R, null, 1); }
+          if (full === 4) { FC.put = () => {}; // 단어 가족: 사전 후보 → AI 추천 → 사전 확인(흔한 낱말만)
+            for (const [w, l, x, m] of [['p', 'ky', 'жазуучу', '작가'], ['x', 'ky', 'билим', '지식'], ['p', 'ru', 'письмо', '편지'], ['a', 'en', 'decide', '결정하다']]) await go('fam_' + w + '_' + l + '_' + x, '', async () => { ST.lang = l; const D = await famDict(l, x); return {dict: D.map(v => v.r + ':' + v.w + '=' + v.m), ai: (await famAi(l, x, m, D)).map(v => [v.r, v.w, v.m, v.ln, v.ex, v.exk, v.q ? '확인 필요' : ''].join(' | '))}; }, w); gvLS.get = G; return JSON.stringify(R, null, 1); }
+          if (full === 2) { for (const w of ['x', 'a']) { await go(w + '_ky_fix', '', fix('ky', 'Мен кечээ базарга барам.'), w); await go(w + '_ru_talk', '', talk('ru', 'Я сегодня ходил в магазин и купил хлеба свежий.'), w); await go(w + '_ky_check', '', () => checkClaude('Мен кыргыз тилин үйрөнөм жатам.', 'ky'), w); } gvLS.get = G; return JSON.stringify(R, null, 1); }
+          await go('en_fix_opus', 'claude-opus-5-6', fix('en', 'Yesterday I go to market and buyed some apple.')); await go('ky_fix_opus', 'claude-opus-5-6', fix('ky', 'Мен кечээ базарга барам.')); await go('ru_talk_sonnet', 'claude-sonnet-5-6', talk('ru', 'Я сегодня ходил в магазин и купил хлеба свежий.')); await go('en_talk_haiku', 'claude-haiku-5-5', talk('en', 'I am very tired because I work all day.'));
+          await go('ky_check', 'claude-opus-5-6', () => checkClaude('Мен кыргыз тилин үйрөнөм жатам.', 'ky')); }
+        gvLS.get = G; return JSON.stringify(R, null, 1);
+        """
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            self.main.web?.callAsyncJavaScript(code, arguments: ["full": CommandLine.arguments.contains("full5") ? 5 : CommandLine.arguments.contains("full4") ? 4 : CommandLine.arguments.contains("full3") ? 3 : CommandLine.arguments.contains("full2") ? 2 : CommandLine.arguments.contains("full") ? 1 : 0], in: nil, in: .page) { r in
+                let t: String; switch r { case .success(let v): t = "\(v)"; case .failure(let e): t = "FAIL \(e)" }
+                try? t.write(toFile: out, atomically: true, encoding: .utf8); NSApp.terminate(nil)
+            }
+        }
+    }
+    #endif
     func convtest(out: String, wav: String?) {
         main.prepare()
         let b64 = wav.flatMap { FileManager.default.contents(atPath: $0) }?.base64EncodedString() ?? ""

@@ -16,12 +16,14 @@ for f in icon-192.png icon-512.png apple-touch-icon.png manifest.webmanifest; do
 # 2) 아이콘
 python3 make_ico.py $ROOT/icon-512.png build/app.ico
 # 3) 실행 파일
-dotnet build MultiTran.csproj -c Release -nologo -v q -clp:NoSummary -p:Version=$VER.0 -o build/out
+dotnet build MultiTran.csproj -c Release -nologo -v q -clp:NoSummary -p:Version=$VER.0 -p:Personal=${MT_PERSONAL:-0} -o build/out
 cp -R build/web build/out/web
 cp build/app.ico build/out/app.ico
 rm -f build/out/*.pdb(N) build/out/*.xml(N)
 # 4) 설치 프로그램 · 휴대용 zip
+[[ -n "$MT_PERSONAL" && -f $ROOT/Multi_Tran_Windows_Setup.exe ]] && mv $ROOT/Multi_Tran_Windows_Setup.exe build/public.exe # 공개용 파일을 지킨다
 LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8 makensis -V2 -DVER=$VER installer.nsi
+if [[ -n "$MT_PERSONAL" ]]; then mv $ROOT/Multi_Tran_Windows_Setup.exe $ROOT/개인용/Multi_Tran_Windows_Setup_개인용.exe; [[ -f build/public.exe ]] && mv build/public.exe $ROOT/Multi_Tran_Windows_Setup.exe; echo "본인용: 개인용/"; exit 0; fi
 rm -rf build/Multi_Tran && cp -R build/out build/Multi_Tran
 rm -f $ROOT/Multi_Tran_Windows.zip; (cd build && zip -qr ../$ROOT/Multi_Tran_Windows.zip Multi_Tran)
 echo "만듦: $ROOT/Multi_Tran_Windows_Setup.exe, $ROOT/Multi_Tran_Windows.zip (버전 $VER)"

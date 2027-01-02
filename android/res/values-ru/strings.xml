@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lesson">Урок дня</string>
+    <string name="pick_tr">Multi_Tran: перевод</string>
+    <string name="pick_study">Multi_Tran: учить</string>
 </resources>

@@ -83,7 +83,7 @@ namespace MultiTran
             msg.HotKey = HotKeyPressed;
             msg.ClipboardChanged = ClipboardChanged;
             if (!N.AddClipboardFormatListener(msg.Handle)) Log.Write("클립보드 감시 실패");
-            ApplyHotKey();
+            ApplyHotKeys();
 
             hooks.CtrlC = CtrlC;
             hooks.OtherKey = () => sel.HideNow();
@@ -248,7 +248,7 @@ namespace MultiTran
         void Quit()
         {
             hooks.Stop();
-            N.UnregisterHotKey(msg.Handle, 1);
+            UnregisterHotKey();
             N.RemoveClipboardFormatListener(msg.Handle);
             tray.Visible = false;
             Log.Write("종료");
@@ -256,7 +256,13 @@ namespace MultiTran
         }
 
         // ── 단축키 ──
-        public static string HotKeyName() => KeyName(Prefs.GetInt("hotMods", (int)(N.MOD_CONTROL | N.MOD_ALT)), Prefs.GetInt("hotKey", 'T'));
+        // 단축키 1 = 번역(Ctrl+Alt+T), 2 = 바로 학습(Ctrl+Alt+S)
+        public static string OnKey(int n) => n == 2 ? "hotkey2On" : "hotkeyOn";
+        public static string ModsKey(int n) => n == 2 ? "hot2Mods" : "hotMods";
+        public static string VkKey(int n) => n == 2 ? "hot2Key" : "hotKey";
+        public static int HotMods(int n) => Prefs.GetInt(ModsKey(n), (int)(N.MOD_CONTROL | N.MOD_ALT));
+        public static int HotVk(int n) => Prefs.GetInt(VkKey(n), n == 2 ? 'S' : 'T');
+        public static string HotKeyName(int n = 1) => KeyName(HotMods(n), HotVk(n));
         public static string KeyName(int mods, int vk)
         {
             var s = "";
@@ -268,23 +274,30 @@ namespace MultiTran
             else s += ((Keys)vk).ToString();
             return s;
         }
-        public void UnregisterHotKey() => N.UnregisterHotKey(msg.Handle, 1);
-        public bool ApplyHotKey()
+        public void UnregisterHotKey() { N.UnregisterHotKey(msg.Handle, 1); N.UnregisterHotKey(msg.Handle, 2); }
+        public void ApplyHotKeys() { ApplyHotKey(1); ApplyHotKey(2); }
+        public bool ApplyHotKey(int n)
         {
-            N.UnregisterHotKey(msg.Handle, 1);
-            if (!Prefs.GetBool("hotkeyOn", true)) return true;
-            int mods = Prefs.GetInt("hotMods", (int)(N.MOD_CONTROL | N.MOD_ALT)), vk = Prefs.GetInt("hotKey", 'T');
-            bool ok = N.RegisterHotKey(msg.Handle, 1, (uint)mods | N.MOD_NOREPEAT, (uint)vk);
+            N.UnregisterHotKey(msg.Handle, n);
+            if (!Prefs.GetBool(OnKey(n), true)) return true;
+            int mods = HotMods(n), vk = HotVk(n);
+            bool ok = N.RegisterHotKey(msg.Handle, n, (uint)mods | N.MOD_NOREPEAT, (uint)vk);
             if (!ok) Log.Write("단축키 등록 실패(다른 프로그램이 사용 중일 수 있음): " + KeyName(mods, vk));
             return ok;
         }
-        async void HotKeyPressed()
+        async void HotKeyPressed(int id)
         {
-            Log.Write("단축키");
+            Log.Write(id == 2 ? "바로 학습 단축키" : "단축키");
             // 단축키에서 손을 뗄 때까지 잠깐 기다린다(누른 채로 Ctrl+C를 보내면 다른 키가 되므로)
             for (int i = 0; i < 40 && (N.Down(N.VK_MENU) || N.Down(N.VK_SHIFT) || N.Down(N.VK_LWIN) || N.Down(N.VK_RWIN) || N.Down(N.VK_CONTROL)); i++)
                 await Task.Delay(25);
             var t = await CopySelection();
+            if (id == 2) // 작은 창 없이 본 창의 학습 화면으로 간다. 앞에 붙인 U+2063이 "바로 학습" 표시다
+            {
+                t = (t ?? "").Trim();
+                if (t == "") main.OpenStudy(); else main.Open("\u2063" + t);
+                return;
+            }
             popup.ShowText(t ?? "");
         }
 
@@ -464,9 +477,10 @@ namespace MultiTran
         public static readonly (string, string)[] Themes = { ("auto", "n_th_auto"), ("light", "n_th_light"), ("dark", "n_th_dark") };
         static readonly double[] Intervals = { 0.3, 0.4, 0.5, 0.7, 1.0 };
         readonly App app;
-        readonly CheckBox dc = new CheckBox(), sb = new CheckBox(), hk = new CheckBox(), login = new CheckBox();
+        readonly CheckBox dc = new CheckBox(), sb = new CheckBox(), hk = new CheckBox(), hk2 = new CheckBox(), login = new CheckBox();
         readonly ComboBox iv = new ComboBox(), theme = new ComboBox();
-        readonly Button rec = new Button();
+        readonly Button rec = new Button(), rec2 = new Button();
+        int recN = 1;
         bool recording, loading;
 
         public SettingsForm(App app, Icon icon)
@@ -505,11 +519,17 @@ namespace MultiTran
             // 2) 단축키
             st.Controls.Add(Head(L.T("w_hHot")));
             hk.Text = L.T("n_hk"); hk.AutoSize = true;
-            hk.CheckedChanged += (s, e) => { if (loading) return; Prefs.Set("hotkeyOn", hk.Checked); app.ApplyHotKey(); };
+            hk.CheckedChanged += (s, e) => { if (loading) return; Prefs.Set("hotkeyOn", hk.Checked); app.ApplyHotKey(1); };
             rec.AutoSize = true; rec.MinimumSize = new Size(150, 0);
-            rec.Click += (s, e) => { recording = true; app.UnregisterHotKey(); rec.Text = L.T("n_rec"); };
+            rec.Click += (s, e) => StartRec(1);
             st.Controls.Add(Row(hk, rec));
             st.Controls.Add(Note(L.T("w_hkNote")));
+            hk2.Text = L.T("n_hk2"); hk2.AutoSize = true;
+            hk2.CheckedChanged += (s, e) => { if (loading) return; Prefs.Set("hotkey2On", hk2.Checked); app.ApplyHotKey(2); };
+            rec2.AutoSize = true; rec2.MinimumSize = new Size(150, 0);
+            rec2.Click += (s, e) => StartRec(2);
+            st.Controls.Add(Row(hk2, rec2));
+            st.Controls.Add(Note(L.T("n_hk2Note")));
 
             // 3) 번역 창
             st.Controls.Add(Head(L.T("n_hWin")));
@@ -544,32 +564,36 @@ namespace MultiTran
             dc.Checked = Prefs.GetBool("doubleCopy", true);
             int i = Array.IndexOf(Intervals, Prefs.GetDouble("doubleInterval", 0.5)); iv.SelectedIndex = i >= 0 ? i : 2;
             sb.Checked = Prefs.GetBool("selButton", true);
-            hk.Checked = Prefs.GetBool("hotkeyOn", true);
-            rec.Text = App.HotKeyName();
+            hk.Checked = Prefs.GetBool("hotkeyOn", true); hk2.Checked = Prefs.GetBool("hotkey2On", true);
+            RecNames();
             var t = Prefs.Get("popupTheme", "auto");
             theme.SelectedIndex = Math.Max(0, Array.FindIndex(Themes, x => x.Item1 == t));
             login.Checked = App.StartsWithWindows;
             loading = false;
         }
+        void RecNames() { rec.Text = App.HotKeyName(1); rec2.Text = App.HotKeyName(2); }
+        void StartRec(int n) { recN = n; recording = true; app.UnregisterHotKey(); RecNames(); (n == 2 ? rec2 : rec).Text = L.T("n_rec"); }
         protected override void OnKeyDown(KeyEventArgs e)
         {
             if (!recording) { base.OnKeyDown(e); return; }
             e.Handled = e.SuppressKeyPress = true;
-            if (e.KeyCode == Keys.Escape) { recording = false; app.ApplyHotKey(); rec.Text = App.HotKeyName(); return; }
+            if (e.KeyCode == Keys.Escape) { recording = false; app.ApplyHotKeys(); RecNames(); return; }
             if (e.KeyCode == Keys.ControlKey || e.KeyCode == Keys.Menu || e.KeyCode == Keys.ShiftKey || e.KeyCode == Keys.LWin || e.KeyCode == Keys.RWin) return;
             int mods = (e.Control ? (int)N.MOD_CONTROL : 0) | (e.Alt ? (int)N.MOD_ALT : 0) | (e.Shift ? (int)N.MOD_SHIFT : 0);
             // Ctrl+C·Alt+T처럼 보조키 하나짜리는 다른 프로그램의 기본 키를 빼앗으므로 두 개 이상을 함께 쓴다
             int nm = (e.Control ? 1 : 0) + (e.Alt ? 1 : 0) + (e.Shift ? 1 : 0);
-            if (nm < 2 || (mods & (int)(N.MOD_CONTROL | N.MOD_ALT)) == 0) { rec.Text = L.T("w_recNeed"); return; }
-            int oldM = Prefs.GetInt("hotMods", (int)(N.MOD_CONTROL | N.MOD_ALT)), oldK = Prefs.GetInt("hotKey", 'T');
-            Prefs.Set("hotMods", mods); Prefs.Set("hotKey", (int)e.KeyCode);
+            if (nm < 2 || (mods & (int)(N.MOD_CONTROL | N.MOD_ALT)) == 0) { (recN == 2 ? rec2 : rec).Text = L.T("w_recNeed"); return; }
+            int oldM = App.HotMods(recN), oldK = App.HotVk(recN), other = 3 - recN;
+            bool same = mods == App.HotMods(other) && (int)e.KeyCode == App.HotVk(other); // 두 단축키가 같아지지 않게 한다
             recording = false;
-            if (!app.ApplyHotKey())
+            if (!same) { Prefs.Set(App.ModsKey(recN), mods); Prefs.Set(App.VkKey(recN), (int)e.KeyCode); }
+            app.ApplyHotKey(other);
+            if (!app.ApplyHotKey(recN) || same)
             {
                 MessageBox.Show(L.T("w_hkTaken", App.KeyName(mods, (int)e.KeyCode)), "Multi_Tran", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                Prefs.Set("hotMods", oldM); Prefs.Set("hotKey", oldK); app.ApplyHotKey();
+                Prefs.Set(App.ModsKey(recN), oldM); Prefs.Set(App.VkKey(recN), oldK); app.ApplyHotKey(recN);
             }
-            rec.Text = App.HotKeyName();
+            RecNames();
         }
         protected override bool ProcessCmdKey(ref Message m, Keys k)
         {
@@ -578,7 +602,7 @@ namespace MultiTran
         }
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            if (recording) { recording = false; app.ApplyHotKey(); }
+            if (recording) { recording = false; app.ApplyHotKeys(); RecNames(); }
             if (e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; Hide(); }
             base.OnFormClosing(e);
         }

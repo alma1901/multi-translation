@@ -271,13 +271,18 @@ namespace MultiTran
         public void OpenLesson() { study = lesson = true; Open(null); GoStudy(); } // 오늘의 수업을 바로 시작한다
         void GoStudy() { if (loaded && study) { study = false; web.CoreWebView2?.ExecuteScriptAsync(lesson ? "window.openLesson && openLesson()" : "window.openStudy && openStudy('today')"); lesson = false; } }
         readonly GoogleBack back = new GoogleBack();
+#if PLAN
+        const string PlanJs = " window.MT_CLP = true;"; // 본인 컴퓨터용 빌드에서만
+#else
+        const string PlanJs = "";
+#endif
         async void Start()
         {
             if (started) return;
             started = true;
             try
             {
-                await Web.Setup(web, "window.MT_WINAPP = true; window.MT_GA = true;" + (L.Saved ? " window.MT_UI = " + Json.Str(L.Cur) + ";" : ""));
+                await Web.Setup(web, "window.MT_WINAPP = true; window.MT_GA = true; window.MT_OA = true;" + PlanJs + (L.Saved ? " window.MT_UI = " + Json.Str(L.Cur) + ";" : ""));
                 // 웹 화면의 🎤: WebView2는 웹 음성 인식을 지원하지 않으므로 Windows 내장 음성 입력(Win+H)을 켜고 끈다
                 web.CoreWebView2.WebMessageReceived += (s, e) =>
                 {
@@ -291,6 +296,28 @@ namespace MultiTran
                         back.Start(au, ao as string, an as string, (js, done) => { try { BeginInvoke(new Action(() => { web.CoreWebView2?.ExecuteScriptAsync(js); if (done) Activate(); })); } catch { } });
                     }
                     if (tv as string == "oauthStop") back.Stop();
+                    if (tv as string == "oa" && m.TryGetValue("v", out var ov) && m.TryGetValue("id", out var oi) && m.TryGetValue("k", out var ok)) // ChatGPT API: 본인 키로 OpenAI에만 직접 묻는다(키는 적어 두지 않는다)
+                        System.Threading.Tasks.Task.Run(() =>
+                        {
+                            int st = 0; var body = "";
+                            try
+                            {
+                                var q = (System.Net.HttpWebRequest)System.Net.WebRequest.Create("https://api.openai.com/v1/responses"); q.Method = "POST"; q.Timeout = q.ReadWriteTimeout = 120000; q.ContentType = "application/json"; q.Headers["Authorization"] = "Bearer " + (ok as string);
+                                var b = new System.Text.UTF8Encoding(false).GetBytes(ov as string ?? ""); using (var w = q.GetRequestStream()) w.Write(b, 0, b.Length);
+                                System.Net.HttpWebResponse r; try { r = (System.Net.HttpWebResponse)q.GetResponse(); } catch (System.Net.WebException x) when (x.Response is System.Net.HttpWebResponse) { r = (System.Net.HttpWebResponse)x.Response; }
+                                using (r) using (var s2 = new System.IO.StreamReader(r.GetResponseStream(), System.Text.Encoding.UTF8)) { body = s2.ReadToEnd(); st = (int)r.StatusCode; }
+                            }
+                            catch (Exception x) { Log.Write("ChatGPT API: " + x.GetType().Name); st = 0; }
+                            try { BeginInvoke(new Action(() => web.CoreWebView2?.ExecuteScriptAsync("window.oaGot && oaGot(" + Json.Str(oi as string) + ", " + st + ", " + Json.Str(body) + ")"))); } catch { }
+                        });
+#if PLAN
+                    if (tv as string == "cl" && m.TryGetValue("v", out var qv) && m.TryGetValue("id", out var qi))
+                    {
+                        m.TryGetValue("m", out var qm); m.TryGetValue("s", out var qs); m.TryGetValue("w", out var qw);
+                        Action<string> back = r => { try { BeginInvoke(new Action(() => web.CoreWebView2?.ExecuteScriptAsync("window.clGot && clGot(" + Json.Str(qi as string) + ", " + Json.Str(r) + ")"))); } catch { } };
+                        if (qw as string == "x" || qw as string == "a") Plan.Other((string)qw, qv as string, qm as string, qs as string, back); else Plan.Ask(qv as string, qm as string, qs as string, back);
+                    }
+#endif
                     if (tv as string == "voiceType") BeginInvoke(new Action(() => { Activate(); web.Focus(); N.SendWinH(); }));
                     if (tv as string == "ui" && m.TryGetValue("v", out var uv) && uv is string u) BeginInvoke(new Action(() => OnUI?.Invoke(u))); // 전체 화면에서 화면 언어를 바꿨다
                 };

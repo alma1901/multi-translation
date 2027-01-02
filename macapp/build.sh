@@ -25,12 +25,15 @@ done
 iconutil -c icns build/AppIcon.iconset -o $APP/Contents/Resources/AppIcon.icns
 # 4) Info.plist · 실행 파일
 sed -e "s/__VER__/$MACVER/" -e "s/__BUILD__/$BUILD/" Info.plist > $APP/Contents/Info.plist
-swiftc -O -swift-version 5 -target arm64-apple-macos13.0 -o build/mt-arm64 src/main.swift src/Strings.swift
-swiftc -O -swift-version 5 -target x86_64-apple-macos13.0 -o build/mt-x86 src/main.swift src/Strings.swift
+# MT_PERSONAL=1: 본인 컴퓨터용. '내 Claude 플랜'이 들어가며 남에게 주지 않는다. 평소 빌드(공개용)에는 들어가지 않는다
+PL=(); [[ -n "$MT_PERSONAL" ]] && PL=(-D PLAN $ROOT/개인용/Plan.swift)
+swiftc -O -swift-version 5 -target arm64-apple-macos13.0 -o build/mt-arm64 src/main.swift src/Strings.swift $PL
+swiftc -O -swift-version 5 -target x86_64-apple-macos13.0 -o build/mt-x86 src/main.swift src/Strings.swift $PL
 lipo -create build/mt-arm64 build/mt-x86 -output $APP/Contents/MacOS/Multi_Tran
 # 5) 서명(이 Mac에서 만든 앱 표시용 임시 서명)
 codesign --force --deep --sign - $APP
 echo "만듦: $APP (버전 $MACVER, 빌드 $BUILD)"
+if [[ -n "$MT_PERSONAL" ]]; then rm -rf $ROOT/개인용/Multi_Tran.app; ditto $APP $ROOT/개인용/Multi_Tran.app; echo "본인용: 개인용/Multi_Tran.app"; exit 0; fi
 # 6) 다른 Mac에 설치하는 디스크 이미지(DMG): 앱 + 응용 프로그램 폴더 바로가기 + 설치 안내
 rm -rf build/dmg; mkdir build/dmg
 ditto $APP build/dmg/Multi_Tran.app

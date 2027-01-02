@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lesson">오늘의 수업</string>
+    <string name="pick_tr">Multi_Tran 번역</string>
+    <string name="pick_study">Multi_Tran 바로 학습</string>
 </resources>

@@ -20,6 +20,9 @@ android/build/
 google/
 github_release/
 
+# 본인 컴퓨터용(내 Claude 플랜). 남에게 주거나 올리지 않는다
+개인용/
+
 # 시험·잡파일
 _pt.html
 .DS_Store

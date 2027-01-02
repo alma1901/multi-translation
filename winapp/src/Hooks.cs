@@ -114,11 +114,12 @@ namespace MultiTran
     // 단축키·클립보드 변경 알림을 받는 보이지 않는 창
     sealed class MsgWindow : NativeWindow
     {
-        public Action HotKey, ClipboardChanged;
+        public Action<int> HotKey; // 1 = 번역, 2 = 바로 학습
+        public Action ClipboardChanged;
         public MsgWindow() { CreateHandle(new CreateParams { Parent = new IntPtr(-3) }); }
         protected override void WndProc(ref Message m)
         {
-            if (m.Msg == N.WM_HOTKEY) HotKey?.Invoke();
+            if (m.Msg == N.WM_HOTKEY) HotKey?.Invoke(m.WParam.ToInt32());
             else if (m.Msg == N.WM_CLIPBOARDUPDATE) ClipboardChanged?.Invoke();
             base.WndProc(ref m);
         }

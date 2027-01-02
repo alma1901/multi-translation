@@ -39,6 +39,22 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+        <!-- 다른 앱에서 글을 드래그(선택)하면 나오는 메뉴: 번역 · 바로 학습 -->
+        <activity android:name=".TextPick" android:exported="false" android:theme="@android:style/Theme.NoDisplay" android:excludeFromRecents="true" />
+        <activity-alias android:name=".PickTranslate" android:targetActivity=".TextPick" android:exported="true" android:label="@string/pick_tr">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".PickStudy" android:targetActivity=".TextPick" android:exported="true" android:label="@string/pick_study">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
         <receiver android:name=".Reminder" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

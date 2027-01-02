@@ -7,7 +7,7 @@ SDK="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 BT="$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)"
 JAR="$(ls -d "$SDK"/platforms/android-* | sort -V | tail -1)/android.jar"
 export JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@17}"; export PATH="$JAVA_HOME/bin:$PATH"
-VERSION_CODE=50; VERSION_NAME=7.4  # index.html의 APP_VERSION과 맞춘다
+VERSION_CODE=59; VERSION_NAME=8.5  # index.html의 APP_VERSION과 맞춘다
 
 OUT="${MT_OUT:-../Multi_Tran.apk}"   # 시험용 빌드: MT_DEBUG=1 MT_OUT=다른경로 ./android/build.sh
 

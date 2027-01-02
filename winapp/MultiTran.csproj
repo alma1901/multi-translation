@@ -18,6 +18,9 @@
     <DebugType>none</DebugType>
     <SatelliteResourceLanguages>ko</SatelliteResourceLanguages>
   </PropertyGroup>
+  <!-- MT_PERSONAL=1 ./build.sh: 본인 컴퓨터용(내 Claude 플랜). 공개용에는 들어가지 않는다 -->
+  <PropertyGroup Condition="'$(Personal)' == '1'"><DefineConstants>$(DefineConstants);PLAN</DefineConstants></PropertyGroup>
+  <ItemGroup Condition="'$(Personal)' == '1'"><Compile Include="..\개인용\Plan.cs" /></ItemGroup>
   <ItemGroup>
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Drawing" />

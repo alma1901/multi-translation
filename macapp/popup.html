@@ -51,8 +51,8 @@ button.on{background:var(--soft);color:var(--accent)}
 .txt{white-space:pre-wrap;word-break:break-word;font-size:15px;user-select:text;-webkit-user-select:text}
 .src .txt{font-size:14px;color:var(--ink);opacity:.9}
 .txt.more{max-height:7.5em;overflow:hidden;position:relative}
-.foot{display:flex;align-items:center;gap:6px;padding:7px 10px;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
-.foot .grow{flex:1}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 10px;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
+.foot .grow{flex:1} .foot #full{margin-left:auto}
 .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-right:5px}
 @keyframes s{to{transform:rotate(360deg)}}
 .err{color:#c0392b}
@@ -64,7 +64,7 @@ button.on{background:var(--soft);color:var(--accent)}
 .litw bdi{font-size:14px;unicode-bidi:isolate}.litw b{font-weight:500;font-size:11px;color:var(--sub)}
 .litw bdi:lang(he),.litw[dir=rtl] bdi{font-family:"SBL Hebrew","Ezra SIL","Ezra SIL SR","Times New Roman",serif;font-size:17px}
 .note:empty{display:none}
-#saveTo{max-width:118px}
+#saveTo{max-width:96px} #add{max-width:120px} #stud,#full{white-space:nowrap} #stud.on{color:#2f7d5b;border-color:#2f7d5b}
 .acc{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:5px;font-size:11.5px;color:var(--sub)}
 .acc button{font-size:11.5px;padding:1px 8px;border-radius:999px;color:var(--sub)}
 .acc button.sel{color:var(--accent);border-color:var(--accent)}
@@ -75,6 +75,7 @@ button.on{background:var(--soft);color:var(--accent)}
 .src textarea.txt::placeholder{color:var(--sub)}
 button.go{color:var(--accent);border-color:var(--accent);font-weight:600}
 .sec.tr.stale .txt{opacity:.45}
+.txt[hidden]{display:none} .fixb textarea{display:block;width:100%;padding:5px 7px;border:1px solid var(--accent);border-radius:8px;background:var(--bg);color:inherit;font:inherit;font-size:15px;line-height:1.5;resize:none;outline:none} .fixb>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px} .tmk{color:#2f7d5b;font-weight:600} .tmk.q{color:#9a5b00} [data-theme=dark] .tmk{color:#7fd0a8} [data-theme=dark] .tmk.q{color:#f0b95a} @media(prefers-color-scheme:dark){html:not([data-theme]) .tmk{color:#7fd0a8} html:not([data-theme]) .tmk.q{color:#f0b95a}}
 /* 번역 칸 순서 바꾸기 */
 .drag{cursor:grab;touch-action:none;color:var(--sub);font-size:14px;line-height:1;padding:0 2px;user-select:none;-webkit-user-select:none}
 .drag:hover{color:var(--accent)}
@@ -103,6 +104,9 @@ body.secDrag,body.secDrag *{cursor:grabbing!important;user-select:none!important
   <div class="scroll" id="body"></div>
   <div class="foot">
     <select id="add" data-tt="p_add"></select>
+    <button id="sdir" data-tt="p_sdT" data-tx="p_sd"></button>
+    <button id="wadd" data-tt="p_wdT" aria-pressed="false" hidden></button>
+    <button id="stud" data-tt="p_stT" aria-pressed="false"></button>
     <select id="saveTo" data-tt="p_saveToT"></select>
     <span class="grow"></span>
     <button id="full" data-tt="p_fullT" data-tx="p_full"></button>
@@ -190,10 +194,10 @@ async function tr1(q, sl, tl) {
 }
 async function freeTr(text, sl, tl) {
   const b = c => norm(c).split('-')[0];
-  let via = b(tl) === 'zh' ? 'ja' : 'zh-CN', mid = await translate(text, sl, via, 'mid');
-  if (b(mid.lang) === b(via)) { via = b(tl) === 'ja' ? 'en' : 'ja'; mid = await translate(text, sl, via, 'mid'); }
-  if (b(mid.lang) === b(tl)) { const r = await translate(text, sl, tl, 'mid'); return {...r, mode: 'free', same: true}; }
-  const r = await translate(mid.text, via, tl, 'mid');
+  let via = b(tl) === 'zh' ? 'ja' : 'zh-CN', mid = await trRaw(text, sl, via, 'mid');
+  if (b(mid.lang) === b(via)) { via = b(tl) === 'ja' ? 'en' : 'ja'; mid = await trRaw(text, sl, via, 'mid'); }
+  if (b(mid.lang) === b(tl)) { const r = await trRaw(text, sl, tl, 'mid'); return {...r, mode: 'free', same: true}; }
+  const r = await trRaw(mid.text, via, tl, 'mid');
   return {text: r.text, lang: mid.lang, src: [...new Set([...(mid.src || []), ...(r.src || [])])], mode: 'free', via, mm: mid.mm || r.mm};
 }
 // 근거(어느 번역기)와 다른 번역기 비교 링크
@@ -212,7 +216,8 @@ function cmpLinks(text, sl, tl) {
 function srcInfo(r, text, lang, tl) {
   const eng = [...new Set((r.src || ['gtx']).map(x => x === 'web' ? 'World English Bible' : x === 'mm' ? 'MyMemory' : T_('p_google')))].join(' → ');
   const how = T_('p_' + (r.mode || 'mid')) + (r.via ? ' · ' + T_('p_via', ko(r.via)) : '') + (r.same ? ' · ' + T_('p_same') : '');
-  return `${esc(T_('p_basis'))}: <b>${esc(eng)}</b>${r.bible ? ' ' + esc(T_('p_bible', r.bible)) : ''} (${esc(how)}) · ${esc(T_('p_cmp'))}: ${cmpLinks(text, lang, tl)}`;
+  if (r.tm === 1) return `${tmTag(r)}${esc(T_('p_cmp'))}: ${cmpLinks(text, lang, tl)}`;
+  return `${tmTag(r)}${esc(T_('p_basis'))}: <b>${esc(eng)}</b>${r.bible ? ' ' + esc(T_('p_bible', r.bible)) : ''} (${esc(how)}) · ${esc(T_('p_cmp'))}: ${cmpLinks(text, lang, tl)}`;
 }
 // 직역: 원문 낱말 순서대로 뜻을 붙인 줄(한 번에 묶어 보낸다)
 async function litLine(text, lang, tl) {
@@ -231,7 +236,7 @@ function clauses(s) {
   if (out.length > 1 && wc(out[out.length - 1]) < 4) out[out.length - 2] += out.pop();
   return out.length ? out : [s];
 }
-async function translate(text, sl, tl, mode = P.mode || 'mid') {
+async function trRaw(text, sl, tl, mode = P.mode || 'mid') { // 번역기가 준 그대로(보관함에도 이것만 남긴다)
   text = prepHe(text); // 성경 히브리어 악센트(칸틸레이션)가 붙은 채 보내면 번역 서버가 깨진 글을 돌려준다
   const key = mode + '|' + sl + '|' + tl + '|' + text, dk = (mode === 'mid' ? '' : mode + '|') + sl + '|' + tl + '|' + text;
   if (MEMO.has(key)) return MEMO.get(key);
@@ -241,7 +246,7 @@ async function translate(text, sl, tl, mode = P.mode || 'mid') {
       if (bb) {
         const lang = bb.k === 'he' ? 'iw' : 'el';
         if (norm(tl) === 'en') return {text: bb.en, lang, src: ['web'], mode, bible: bb.ref};
-        const r = await translate(webForTr(bb.en), 'en', tl, mode);
+        const r = await trRaw(webForTr(bb.en), 'en', tl, mode);
         return {...r, lang, src: ['web', ...r.src], bible: bb.ref};
       }
     }
@@ -256,6 +261,21 @@ async function translate(text, sl, tl, mode = P.mode || 'mid') {
   if (MEMO.size > 200) MEMO.delete(MEMO.keys().next().value);
   return p;
 }
+// 내가 고친 번역과 용어집을 그 위에 얹는다(전체 화면과 같은 저장소)
+async function translate(text, sl, tl, mode = P.mode || 'mid') {
+  const h = tmLook(text, sl, tl); if (h) return {text: h.t, lang: norm(h.sl), src: ['tm'], mode: 'mid', tm: 1};
+  const r = await trRaw(text, sl, tl, mode);
+  try { return await tmRun(text, r, sl, tl, (L, l) => Promise.all(L.map(q => trRaw(q, tmS(l) ? norm(tmS(l)) : 'auto', tl, 'mid').then(x => x.text)))); } catch { return r; }
+}
+const tmTag = r => [r.tm ? `<span class="tmk">✏️ ${esc(T_('p_tm'))}</span>` : '', r.done?.length ? `<span class="tmk">📖 ${esc(T_('p_gls', r.done.map(v => v.t).join(', ')))}</span>` : '', r.bad?.length ? `<span class="tmk q">📖 ${esc(T_('p_glq'))} ${r.bad.map(v => `<bdi>${esc(v.s)}</bdi> → <bdi>${esc(v.t)}</bdi>`).join(', ')}</span>` : ''].filter(Boolean).map(x => x + ' · ').join('');
+// ✏️ 번역 고치기: 기억해 두고 다음부터 이 번역을 쓴다
+function fixEnd(s) { s.querySelector('.fixb')?.remove(); s.querySelector('.txt').hidden = false; fit(); }
+function fixOpen(s) { const x = s.querySelector('.txt'), t = s.dataset.lang; if (s.querySelector('.fixb')) { fixEnd(s); return; } if (!cur.text || s.classList.contains('stale') || x.querySelector('.spin,.err') || !x.textContent.trim()) return;
+  const d = document.createElement('div'), txt = cur.text, was = x.textContent; d.className = 'fixb'; d.innerHTML = `<textarea rows="2" dir="auto" maxlength="8000">${esc(was)}</textarea><div><button class="go" data-fx="sv">${esc(T_('p_fixS'))}</button> ${tmLook(txt, cur.src, t) ? `<button data-fx="un">↩ ${esc(T_('p_fixU'))}</button> ` : ''}<button data-fx="no">${esc(T_('p_fixC'))}</button></div>`; x.hidden = true; x.after(d);
+  const a = d.querySelector('textarea'), g = () => { a.style.height = 'auto'; a.style.height = Math.min(a.scrollHeight + 4, 240) + 'px'; fit(); }; g(); a.addEventListener('input', g); a.focus();
+  const go = k => { const v = a.value.trim(); if (k === 'sv' && !v) { a.focus(); return; } fixEnd(s); if (k === 'no' || k === 'sv' && v === was.trim()) return; if (k === 'sv') tmPut(txt, cur.src, t, v, was); else tmDel(txt, cur.src, t); run(); };
+  a.addEventListener('keydown', e => { if (e.isComposing) return; if (e.key === 'Escape') { e.stopPropagation(); go('no'); } else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go('sv'); } }); d.addEventListener('click', e => { const b = e.target.closest('[data-fx]'); if (b) go(b.dataset.fx); }); }
+addEventListener('storage', e => { if ((e.key === 'tmem' || e.key === 'gls') && cur.text && !document.querySelector('.fixb')) run(0, 1); });
 
 /* ── 원어민 발음 (Google 번역 음성 → 기기 음성 → 가까운 언어 음성) ── */
 const say = {token: 0, btn: null, label: '', audio: new Audio()};
@@ -387,15 +407,21 @@ function hWrite(H) { let n = 0; try { localStorage.setItem('hist', JSON.stringif
 function histAdd(text, lang, tr) {
   const H = hRead(), i = H.findIndex(h => h.text === text), old = i >= 0 ? H.splice(i, 1)[0] : null;
   H.unshift({id: old?.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, lang: lang.startsWith('zh') ? 'zh' : hCode(lang), ts: Date.now(),
-    star: !!old?.star, folder: old?.folder || '', tr: {...(old?.tr || {}), ...tr}});
+    star: !!old?.star, folder: old?.folder || '', tr: {...(old?.tr || {}), ...tr}, ...(!old || old.ns ? {ns: 1} : {}), ...(old?.nt ? {nt: old.nt} : {}), ...(old?.srs ? {srs: old.srs} : {}), ...(old?.cz ? {cz: old.cz} : {})}); // ns: 고르기 전에는 학습에 넣지 않는다
   hWrite(H); paintSave();
 }
-function paintSave() {
+// 낱말 하나를 번역했으면 "단어 담기": 쪽지(wq)만 남기고, 뜻을 찾아 담는 일은 전체 화면이 한다
+const wdJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; } }, wdN = x => String(x || '').normalize('NFD').replace(/[\u0300\u0301]/g, '').normalize('NFC').toLowerCase();
+function wdOne() { const h = hRead().find(x => x.text === cur.text), c = t => String(t || '').trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu, ''), st = wdJ('study', {}), b = x => String(x || '').split('-')[0]; if (!h || !h.lang) return null; let w = c(h.text), l = h.lang;
+  if (b(l) === b(st.known || UI)) { const k = Object.keys(h.tr || {}).find(k => b(k) === b(st.lang || 'en')); if (!k || b(k) === b(l)) return null; w = c(h.tr[k]); l = st.lang || 'en'; } const one = x => x && /\p{L}/u.test(x) && [...x].length <= 40 && x.split(/\s+/).length <= 3 && !/[.!?。！？\n]/.test(x) && !(/[\u3040-\u30ff\u4e00-\u9fff]/.test(x) && [...x].length > 6); return one(w) && one(c(h.text)) ? {w, l} : null; }
+function wdHas(o) { const q = wdJ('wq', []), e = Array.isArray(q) && q.filter(x => x.l === o.l && wdN(x.w) === wdN(o.w)).pop(); return e ? !e.del : ((wdJ('conv', {})[o.l] || {}).voc || []).some(v => v && v.o && (wdN(v.w) === wdN(o.w) || v.sf && wdN(v.sf) === wdN(o.w))); }
+function wdPaint() { const o = wdOne(), b = $('wadd'), was = b.hidden; b.hidden = !o; if (o) { const on = wdHas(o); b.textContent = T_(on ? 'p_wdOn' : 'p_wd'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } if (was !== b.hidden) setTimeout(fit, 0); }
+function paintSave() { wdPaint();
   const h = hRead().find(x => x.text === cur.text), F = hFolders(), sel = h ? (h.folder ? 'f:' + h.folder : h.star ? 'star' : '') : '';
   $('saveTo').innerHTML = `<option value="">${T_(sel ? 'p_kept' : 'p_keep')}</option><option value="star">${T_('p_star')}</option>` +
     (F.length ? `<optgroup label="${esc(T_('p_folder'))}">${F.map(f => `<option value="f:${esc(f)}">📁 ${esc(f)}</option>`).join('')}</optgroup>` : '') +
     (sel ? `<option value="none">${T_('p_unkeep')}</option>` : '');
-  $('saveTo').value = sel; $('saveTo').disabled = !h;
+  $('saveTo').value = sel; $('saveTo').disabled = !h; const on = !!h && !h.ns; $('stud').textContent = T_(on ? 'p_stOn' : 'p_st'); $('stud').classList.toggle('on', on); $('stud').setAttribute('aria-pressed', on); $('stud').disabled = !h;
 }
 
 /* ── 예문(번역 아래): 전체 화면과 같은 모듈 ── */
@@ -405,7 +431,7 @@ const exHas = x => hRead().some(h => h.text === x && (h.star || h.folder));
 function exAddCard(it, lang) { // 전체 화면의 학습 카드·빈칸 연습에서 바로 쓸 수 있게 같은 저장소에 별표로
   const H = hRead(), k = hCode(norm(cur.known || 'ko')), l = lang === 'grc' ? 'el' : lang; let h = H.find(x => x.text === it.x);
   if (!h) { h = {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: it.x, lang: l, ts: Date.now(), star: true, folder: '', tr: {}}; H.unshift(h); }
-  h.star = true; h.tr = {...(h.tr || {}), [k.startsWith('zh') ? 'zh' : k]: it.m}; if (it.h) h.cz = it.x.slice(...exCz(it, l)); hWrite(H);
+  h.star = true; delete h.ns; h.tr = {...(h.tr || {}), [k.startsWith('zh') ? 'zh' : k]: it.m}; if (it.h) h.cz = it.x.slice(...exCz(it, l)); hWrite(H);
 }
 function showExamples(text, src, tl, id) {
   const on = exFits(text, src), box = $('exSec'); box.hidden = !on; if (!on) return;
@@ -418,7 +444,7 @@ let cur = {text: '', src: ''}, runId = 0, edTimer = 0, shown = [];
 const ed = () => $('ed');
 function sec(kind, lang, label, text, extra = '') {
   return `<div class="sec ${kind}" data-lang="${lang}">
-    <div class="lab">${label}<span class="grow"></span>${extra}
+    <div class="lab">${label}<span class="grow"></span>${extra}${kind === 'tr' ? `<button class="ic" data-act="fix" title="${esc(T_('p_fix'))}" aria-label="${esc(T_('p_fix'))}">✏️</button>` : ''}
       <button class="ic" data-act="say" title="${T_('p_say')}">🔊</button><button class="ic" data-act="copy" title="${T_('p_copy')}">📋</button></div>
     <div class="txt">${text}</div>${kind === 'tr' ? '<div class="lit" hidden></div><div class="tsrc"></div>' : ''}${accRow(lang)}<div class="note"></div></div>`;
 }
@@ -463,10 +489,10 @@ function jobsFor(text) {
   extra.forEach(x => translate(text, P.sl, x).catch(() => {}));
   return t.map(x => translate(text, P.sl, x));
 }
-async function run(now) {
+async function run(now, quiet) {
   frame();
   const text = ed().value.trim().slice(0, 5000), id = ++runId; stopSay(); clearTimeout(edTimer);
-  cur.text = text;
+  cur.text = text; document.querySelectorAll('.sec.tr').forEach(s => { if (s.querySelector('.fixb')) fixEnd(s); });
   $('srcLang').textContent = P.sl === 'auto' ? '' : ko(P.sl);
   if (!text) { shown = []; $('exSec').hidden = true; $('srcAcc').innerHTML = ''; $('trs').innerHTML = `<div class="sec"><div class="note">${T_('p_empty')}</div></div>`; fit(); return; }
   if (!$('trs').children.length || !shown.length) $('trs').innerHTML = `<div class="sec"><span class="spin"></span>${T_('p_going')}</div>`;
@@ -483,7 +509,7 @@ async function run(now) {
     $('srcLang').textContent = ko(src) + (P.sl === 'auto' ? T_('p_autoDet') : '');
     $('srcAcc').innerHTML = accRow(src);
     preSay(text, src); // 원문 발음도 미리
-    if (P.autoSay === 'src' && !say.btn) autoClick(document.querySelector('.sec.src [data-act="say"]'));
+    if (!quiet && P.autoSay === 'src' && !say.btn) autoClick(document.querySelector('.sec.src [data-act="say"]'));
     const tg = effTargets(src);
     trSecs(tg); fit();
     showExamples(text, src, tg[0], id);
@@ -494,7 +520,7 @@ async function run(now) {
           box.querySelector('.tsrc').innerHTML = srcInfo(r, text, src, t);
           const li = box.querySelector('.lit'); li.hidden = r.mode !== 'lit'; li.innerHTML = '';
           if (r.mode === 'lit') litLine(text, src, t).then(h => { if (id === runId && h) { li.innerHTML = '<div class="litH">' + T_('p_litH') + '</div>' + h; fit(); } }).catch(() => {});
-          if (P.autoSay === 'tr' && t === tg[0] && !say.btn) autoClick(box.querySelector('[data-act="say"]')); } }
+          if (!quiet && P.autoSay === 'tr' && t === tg[0] && !say.btn) autoClick(box.querySelector('[data-act="say"]')); } }
       catch (e) { const box = secOf(t); if (id === runId && box) { box.querySelector('.txt').innerHTML = `<span class="err">${esc(T_('p_fail1', e.message))}</span>`; box.classList.remove('stale'); } }
       fit();
     }));
@@ -541,6 +567,7 @@ document.addEventListener('click', e => {
   if (b.dataset.act === 'say') speak(txtOf(s), s.dataset.lang === 'auto' ? (cur.src || 'en') : s.dataset.lang, b, s.querySelector('.note'));
   else if (b.dataset.act === 'copy') { post({t: 'copy', v: txtOf(s)}); b.textContent = '✓'; setTimeout(() => b.textContent = '📋', 900); }
   else if (b.dataset.act === 'go') run(true);
+  else if (b.dataset.act === 'fix') fixOpen(s);
   else if (b.dataset.act === 'acc') { P.enAcc = b.dataset.acc; save(); document.querySelectorAll('[data-acc]').forEach(x => x.classList.toggle('sel', x.dataset.acc === P.enAcc));
     speak(txtOf(s), P.enAcc, b, s.querySelector('.note')); }
   else if (b.dataset.act === 'clr') { stopSay(); ed().value = ''; grow(); cur.text = ''; shown = []; $('trs').innerHTML = ''; $('exSec').hidden = true; ed().focus(); fit(); }
@@ -548,6 +575,7 @@ document.addEventListener('click', e => {
   else if (b.id === 'x') { stopSay(); post({t: 'close'}); }
   else if (b.id === 'theme') { const n = {auto: 'light', light: 'dark', dark: 'auto'}[b.dataset.t || 'auto']; setTheme(n); post({t: 'theme', v: n}); try { localStorage.setItem('mt_theme', n); } catch {} }
   else if (b.id === 'pin') { b.classList.toggle('on'); post({t: 'pin', v: b.classList.contains('on')}); }
+  else if (b.id === 'sdir') { const v = ed() ? ed().value.trim() : cur.text, x = v.trim(); if (x) post({t: 'full', v: '\u2063' + x}); } // 이 문장으로 바로 학습: 맨 앞의 안 보이는 글자를 본 화면이 떼고, 번역한 뒤 학습을 연다
   else if (b.id === 'full') post({t: 'full', v: ed() ? ed().value.trim() : cur.text});
 });
 document.addEventListener('change', e => {
@@ -557,7 +585,7 @@ document.addEventListener('change', e => {
   else if (t.id === 'autoSay') { P.autoSay = t.value; save(); }
   else if (t.id === 'mode') { P.mode = t.value; save(); shown = []; run(); }
   else if (t.id === 'saveTo') { const H = hRead(), h = H.find(x => x.text === cur.text), v = t.value;
-    if (h && v) { if (v === 'star') h.star = true; else if (v === 'none') { h.star = false; h.folder = ''; } else if (v.startsWith('f:')) h.folder = v.slice(2); hWrite(H); }
+    if (h && v) { if (v !== 'none') { delete h.ns; h.nt = Date.now(); } if (v === 'star') h.star = true; else if (v === 'none') { h.star = false; h.folder = ''; } else if (v.startsWith('f:')) h.folder = v.slice(2); hWrite(H); }
     paintSave(); }
   else if (t.id === 'add') { if (t.value && !P.targets.includes(t.value)) { P.targets.push(t.value); if (P.targets.length > 4) P.targets.shift(); save(); run(); } t.value = ''; }
   else if (t.dataset.act === 'lang') { const old = t.closest('.sec').dataset.lang, k = P.targets.findIndex(x => norm(x) === norm(old)); // 바꾼 칸의 언어를 저장된 목록에서 찾아 바꾼다
@@ -597,7 +625,7 @@ function paintLangs() {
   $('add').innerHTML = opts('', `<option value="">${esc(T_('p_addOpt'))}</option>`); $('add').value = '';
 }
 applyUI(); paintLangs(); setTimeout(() => EXC.load(), 0); setTimeout(() => fcPack(fcLangs().slice(0, 3), P.targets.slice(0, 4)), 9000); // 남겨 둔 번역·예문을 미리 읽어 둔다
-paintSave(); let dueT = 0; window.addEventListener('storage', e => { if (/^(hist|lsn|mpstat|wkp|lday|study|rem|ui)$/.test(e.key || '')) { clearTimeout(dueT); dueT = setTimeout(() => MT.due(), 900); } if (e.key === 'hist' || e.key === 'folders') paintSave(); if (e.key === 'ui' && e.newValue) MT.setUI(e.newValue); });
+paintSave(); $('wadd').addEventListener('click', () => { const o = wdOne(); if (!o) return; const q = wdJ('wq', []); q.push({...o, ...(wdHas(o) ? {del: 1} : {})}); try { localStorage.setItem('wq', JSON.stringify(q.slice(-50))); } catch {} wdPaint(); }); $('stud').addEventListener('click', () => { const H = hRead(), h = H.find(x => x.text === cur.text); if (!h) return; if (h.ns) delete h.ns; else h.ns = 1; h.nt = Date.now(); hWrite(H); paintSave(); }); let dueT = 0; window.addEventListener('storage', e => { if (e.key === 'conv' || e.key === 'study') wdPaint(); if (/^(hist|lsn|mpstat|wkp|lday|study|rem|ui|conv)$/.test(e.key || '')) { clearTimeout(dueT); dueT = setTimeout(() => MT.due(), 900); } if (e.key === 'hist' || e.key === 'folders') paintSave(); if (e.key === 'ui' && e.newValue) MT.setUI(e.newValue); });
 $('rate').value = String(P.rate || 1); if (!$('rate').value) $('rate').value = '1';
 $('autoSay').value = P.autoSay || '';
 $('mode').value = P.mode || 'mid';

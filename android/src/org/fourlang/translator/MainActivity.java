@@ -48,10 +48,12 @@ public class MainActivity extends Activity {
     private static final String HOME = "https://" + HOST + "/index.html";
     private WebView web;
     private String shared = null;
+    private boolean learn = false; // 글을 선택해 "바로 학습"으로 들어왔다
     private boolean lesson = false;              // 아이콘을 길게 눌러 "오늘의 수업"을 골랐으면 수업을 바로 시작한다
     private Ear ear = null;
     private boolean study = false;               // 알림을 눌러 들어왔으면 학습 화면을 연다
-    private static final int REQ_SPEECH = 41, REQ_SAVE = 42, REQ_OPEN = 43, REQ_MIC = 44, REQ_NOTIFY = 45, REQ_BT = 46;
+    private static final int REQ_SPEECH = 41, REQ_SAVE = 42, REQ_OPEN = 43, REQ_MIC = 44, REQ_NOTIFY = 45, REQ_BT = 46, REQ_FILE = 48;
+    private android.webkit.ValueCallback<Uri[]> fileAsk = null;   // 파일 고르기를 기다리는 웹 화면(글·자막·소리 파일)
     private String saveText = null;              // 저장할 곳을 고르는 동안 들고 있는 백업 내용
     private PermissionRequest micAsk = null;     // 마이크 허락을 기다리는 웹 화면의 요청
 
@@ -76,6 +78,17 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
         web.addJavascriptInterface(new Bridge(), "AndroidApp");
         web.setWebChromeClient(new WebChromeClient() {   // 폴더 이름 입력·삭제 확인 같은 대화상자(prompt/confirm)를 띄우려면 필요
+            /** 화면의 <input type="file">: 사용자가 고른 파일 하나만 넘긴다. 저장소 권한은 쓰지 않는다. */
+            @Override
+            public boolean onShowFileChooser(WebView v, android.webkit.ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (fileAsk != null) fileAsk.onReceiveValue(null);
+                fileAsk = cb;
+                boolean audio = false;
+                for (String a : p.getAcceptTypes()) if (a != null && a.startsWith("audio/")) audio = true;
+                try { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(audio ? "audio/*" : "*/*"), REQ_FILE); }
+                catch (Exception e) { fileAsk = null; return false; }
+                return true;
+            }
             /** 따라 말하기 녹음: 앱 자신의 화면이 마이크만 요청할 때에 한해, 사용자가 기기에서 허락하면 내준다. */
             @Override
             public void onPermissionRequest(final PermissionRequest r) {
@@ -153,7 +166,7 @@ public class MainActivity extends Activity {
         if (it != null && "org.fourlang.translator.LESSON".equals(it.getAction())) { study = lesson = true; it.setAction(Intent.ACTION_MAIN); }
         if (it != null && Intent.ACTION_SEND.equals(it.getAction())) {
             String t = it.getStringExtra(Intent.EXTRA_TEXT);
-            if (t != null && !t.trim().isEmpty()) shared = t.trim();
+            if (t != null && !t.trim().isEmpty()) { shared = t.trim(); learn = it.getBooleanExtra("learn", false); }
         }
     }
 
@@ -166,7 +179,7 @@ public class MainActivity extends Activity {
 
     private void pushShared() {
         String t = shared; shared = null;
-        String js = "window.receiveShared && window.receiveShared(" + org.json.JSONObject.quote(t) + ")";
+        String js = "window.receiveShared && window.receiveShared(" + org.json.JSONObject.quote(t) + ", " + learn + ")"; learn = false;
         web.evaluateJavascript(js, null);
     }
 
@@ -186,6 +199,11 @@ public class MainActivity extends Activity {
         if (req == REQ_GOOGLE) {
             String n = res == RESULT_OK && data != null ? data.getStringExtra(AccountManager.KEY_ACCOUNT_NAME) : null;
             if (n == null) gaSend(true, "", null, "cancel"); else gaToken(n, "", true);
+            return;
+        }
+        if (req == REQ_FILE) {
+            android.webkit.ValueCallback<Uri[]> cb = fileAsk; fileAsk = null;
+            if (cb != null) cb.onReceiveValue(res == RESULT_OK && data != null && data.getData() != null ? new Uri[]{data.getData()} : null);
             return;
         }
         if (req == REQ_OPEN) { if (res == RESULT_OK && data != null) readBackup(data.getData()); return; }
@@ -375,6 +393,29 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void gaToken(final String acc, final String bad) { runOnUiThread(new Runnable() { @Override public void run() { MainActivity.this.gaToken(acc, bad, false); } }); }
 
+        /** 길게 눌러 떠올랐을 때의 짧은 떨림(기기 설정을 따른다) */
+        @JavascriptInterface
+        public void tick() { runOnUiThread(new Runnable() { @Override public void run() { web.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); } }); }
+
+        /** ChatGPT API: 본인 키로 OpenAI에만 직접 묻는다(키는 적어 두지 않는다). 브라우저는 OpenAI의 답을 못 읽을 때가 있다. */
+        @JavascriptInterface
+        public void oaAsk(final String id, final String key, final String body) {
+            new Thread(new Runnable() { @Override public void run() {
+                int st = 0; String out = ""; java.net.HttpURLConnection c = null;
+                try {
+                    c = (java.net.HttpURLConnection) new java.net.URL("https://api.openai.com/v1/responses").openConnection();
+                    c.setRequestMethod("POST"); c.setConnectTimeout(20000); c.setReadTimeout(120000); c.setDoOutput(true);
+                    c.setRequestProperty("Authorization", "Bearer " + key); c.setRequestProperty("Content-Type", "application/json");
+                    java.io.OutputStream o = c.getOutputStream(); o.write(body.getBytes("UTF-8")); o.close();
+                    int s = c.getResponseCode(); java.io.InputStream in = s >= 400 ? c.getErrorStream() : c.getInputStream(); java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+                    if (in != null) { byte[] k = new byte[16384]; int n; while ((n = in.read(k)) > 0) b.write(k, 0, n); in.close(); }
+                    out = b.toString("UTF-8"); st = s;
+                } catch (Exception e) { st = 0; } finally { if (c != null) c.disconnect(); }
+                final String js = "window.oaGot && oaGot(" + org.json.JSONObject.quote(id) + ", " + st + ", " + org.json.JSONObject.quote(out) + ")";
+                runOnUiThread(new Runnable() { @Override public void run() { if (web != null) web.evaluateJavascript(js, null); } });
+            } }).start();
+        }
+
         @JavascriptInterface
         public boolean headset() { return earphones(); }
 
@@ -400,7 +441,7 @@ public class MainActivity extends Activity {
                 @Override
                 public void run() {
                     saveText = text;
-                    pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").putExtra(Intent.EXTRA_TITLE, name), REQ_SAVE);
+                    pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(name.endsWith(".txt") ? "text/plain" : name.endsWith(".csv") ? "text/csv" : "application/json").putExtra(Intent.EXTRA_TITLE, name), REQ_SAVE);
                 }
             });
         }
